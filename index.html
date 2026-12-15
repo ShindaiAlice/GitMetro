@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23d73526' rx='6'/%3E%3Cpath fill='white' d='M5 4h14v12H5zM5 21l4-6h6l4 6h-3l-2-3h-4l-2 3z'/%3E%3Cpath fill='%23d73526' d='M7 7h10v5H7z'/%3E%3C/svg%3E">
+<title>GitMetro — GitHub 贡献线路图</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap">
+<div class="brand"><svg width="52" height="32" viewBox="0 -1 40 24" fill="currentColor" aria-hidden="true">
+<path d="M0 5H10V8H3ZM4 10H10V13H7ZM30 5H40L37 8H30ZM30 10H36L33 13H30ZM12 22L17 16H23L28 22H24L22 20H18L16 22Z"/>
+<rect x="12" width="16" height="17" rx="4"/>
+<path d="M14 5H26V10H14Z M15 12H18V14H15Z M22 12H25V14H22Z" fill="#fff"/>
+</svg>GitMetro</div>
+<span class="tag" data-en="GitHub contribution maps">GitHub 贡献线路图</span>
+<nav>
+<button id="help"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5Q7 3 12 6Q17 3 21 5V19Q17 17 12 20Q7 17 3 19ZM12 6V20"/></svg><span data-en="Guide">读图指南</span></button>
+<button id="lang"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q5 12 12 21Q19 12 12 3"/></svg><span id="langText">EN</span></button>
+</nav>
+</div></header>
+<main class="wrap">
+<aside>
+<form id="form">
+<label for="user" data-en="GitHub username">GitHub 用户名</label>
+<div class="input"><span>@</span><input id="user" required maxlength="39" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<label for="year" data-en="Year">年份</label>
+<div class="selector"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3V7M17 3V7M3 10H21"/></svg><select id="year"></select><svg class="icon" viewBox="0 0 24 24"><path d="M6 10L12 16 18 10"/></svg></div>
+<button class="primary" id="generate"><span data-en="Generate map">生成地图</span><svg class="icon" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></svg></button>
+</form>
+<hr>
+<div class="between"><h2 data-en="Railway scenes">沿线风景</h2><button id="credit" data-en="Photo credits">摄影来源</button></div>
+<div id="themes"></div>
+<label class="toggle"><span data-en="Moving trains">列车动画</span><input id="motion" type="checkbox" checked><i></i></label>
+<hr class="tear">
+<div class="exports">
+<button id="svg" class="save"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Save SVG">下载 SVG</span></button>
+<button id="png"><span data-en="Save PNG">下载 PNG</span></button></div>
+</aside>
+<section>
+<div class="bar"><div id="status" role="status"></div><div class="views"><button id="demo" data-en="Demo">示例地图</button></div>
+<button id="zoom" aria-pressed="false" aria-label="Zoom"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13"/><path class="plus" d="M10 7V13"/></svg></button>
+<button id="expand" aria-label="Fullscreen"><svg class="icon" viewBox="0 0 24 24"><path d="M9 4H4V9M15 4h5V9M9 20H4v-5m11 5h5v-5"/></svg></button></div>
+<div id="stage"><div id="map"></div><button id="exit" aria-label="Exit fullscreen">×</button></div>
+<div class="key">
+<span><b class="stop"></b><span data-en="Active month">活跃月份</span></span>
+<span><b class="transfer"></b><span data-en="Shared month">同月换乘</span></span>
+<span><b class="dash"></b><span data-en="Outside active span">活跃期外</span></span>
+<span id="detail" aria-live="polite"></span>
+</div>
+</section>
+</main>
+<dialog id="credits"><button class="close" aria-label="Close">×</button>
+<h1 data-en="Railway photography">铁路摄影来源</h1>
+<p data-en="Wikimedia Commons · Select a photo to visit its source page.">照片来自 Wikimedia Commons，点击可查看原图与许可。</p>
+<div id="sources"></div>
+<p data-en="Zhengzhou combines two cropped, tinted photographs. Keep credits on exports and share adaptations under the same license.">“盛夏郑州”将两张照片取景、调色后组合。导出图请保留署名，改编后按原许可分享。</p>
+<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0 ↗</a>
+</dialog>
+
+<dialog id="info">
+<button class="close" aria-label="Close">×</button>
+<h1 data-en="Reading your map">如何查看地图</h1>
+<div id="zh">
+<p>输入 GitHub 用户名，选择年份。网页直接查询 GitHub 公开提交，取提交数最多的五个仓库。默认显示虚构示例。</p>
+<p>从左到右依次是 1 至 12 月。每条线代表一个仓库，颜色优先匹配语言。圆点越大，该月提交越多。相邻线路在同月活跃时用白色换乘通道相连。点击站点查看详情。小屏幕上可点击放大镜，左右滑动查看沿线站点。</p>
+<p>实线连接首次和最后一次活跃月份，中间无圆点表示当月没有提交。虚线仅作路线参考。列车速度仅用于装饰。</p>
+<p>搜索最多读取 1,000 条结果，按提交哈希去重，时间采用 UTC。搜索不完整时图上会标记 PARTIAL。统计与 GitHub 主页可能不同。可使用项目内 CLI 和 GitHub Actions 按贡献统计。</p>
+<p>SVG 可保留动画，适合嵌入 README。PNG 为 2 倍分辨率静态图。所有导出均在本地完成。</p>
+</div>
+<div id="en" hidden>
+<p>Enter a GitHub login and year. Your browser queries GitHub directly for public commits and displays the top five repositories. The initial map is fictional.</p>
+<p>Read left to right, January through December. Each line is a repository. Colors favor programming languages. Larger stops mean more commits. White connectors join neighboring lines active in the same month. Select a stop for details. On small screens, use the magnifier and scroll sideways.</p>
+<p>Solid tracks span the first to last active months. Gaps without stops mean no commits. Dashed tracks and train speeds are decorative.</p>
+<p>Search reads up to 1,000 results, deduplicated by SHA, in UTC. Limited results are marked PARTIAL. Counts can differ from your profile. Use the bundled CLI and Actions workflow for contribution-based data.</p>
+<p>SVG preserves optional animation for your README. PNG is a static 2× image. Both are exported locally.</p>
+</div>
+</dialog>
+<script src="data.js"></script><script src="art.js"></script><script src="map.js"></script><script src="app.js"></script>
+</html>
