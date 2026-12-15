@@ -14,7 +14,7 @@
 <span class="tag" data-en="GitHub contribution maps">GitHub 贡献线路图</span>
 <nav>
 <button id="help"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5Q7 3 12 6Q17 3 21 5V19Q17 17 12 20Q7 17 3 19ZM12 6V20"/></svg><span data-en="Guide">读图指南</span></button>
-<button id="lang"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q5 12 12 21Q19 12 12 3"/></svg><span id="langText">EN</span></button>
+<select id="lang" aria-label="Language"></select>
 </nav>
 </div></header>
 <main class="wrap">
@@ -66,6 +66,7 @@
 <p>搜索最多读取 1,000 条结果，按提交哈希去重，时间采用 UTC。搜索不完整时图上会标记 PARTIAL。统计与 GitHub 主页可能不同。可使用项目内 CLI 和 GitHub Actions 按贡献统计。</p>
 <p>SVG 可保留动画，适合嵌入 README。PNG 为 2 倍分辨率静态图。所有导出均在本地完成。</p>
 </div>
+<div id="translated"></div>
 <div id="en" hidden>
 <p>Enter a GitHub login and year. Your browser queries GitHub directly for public commits and displays the top five repositories. The initial map is fictional.</p>
 <p>Read left to right, January through December. Each line is a repository. Colors favor programming languages. Larger stops mean more commits. White connectors join neighboring lines active in the same month. Select a stop for details. On small screens, use the magnifier and scroll sideways.</p>
@@ -74,5 +75,5 @@
 <p>SVG preserves optional animation for your README. PNG is a static 2× image. Both are exported locally.</p>
 </div>
 </dialog>
-<script src="data.js"></script><script src="art.js"></script><script src="map.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="map.js"></script><script src="locales.js"></script><script src="app.js"></script>
 </html>

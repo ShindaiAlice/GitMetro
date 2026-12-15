@@ -2,7 +2,9 @@
 
 Your year on GitHub as a subway map. Each line follows a public repository, and each station marks a month you committed to it.
 
-[简体中文](README.zh-CN.md) · [Zhengzhou](examples/summer.svg) · [Bernina](examples/paper.svg) · [Tokyo Station](examples/night.svg) · [Nogawa](examples/sakura.svg) · [Enoden](examples/mono.svg)
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
+
+[Zhengzhou](examples/summer.svg) · [Bernina](examples/paper.svg) · [Tokyo Station](examples/night.svg) · [Nogawa](examples/sakura.svg) · [Enoden](examples/mono.svg)
 
 ![Animated GitMetro map with five repositories and 44 active repository-months](examples/paper.svg)
 
@@ -18,7 +20,7 @@ node serve.mjs
 
 Open the printed loopback URL, including `?local=1`. On Windows, double-click `Start.cmd`. Enter a GitHub login, pick a year and select **Generate map**. Click a station to read its monthly count. Export an animated or static SVG, or a static 2240 × 1320 PNG. Stop the server with Ctrl+C.
 
-For static hosting keep index.html, style.css, app.js, data.js, art.js, map.js, inter.woff2 and Inter-LICENSE.txt together. Direct browser requests depend on GitHub access and CORS. If a request fails, the previous map stays on screen.
+For static hosting keep index.html, style.css, locales.js, app.js, data.js, art.js, map.js, inter.woff2 and Inter-LICENSE.txt together. Direct browser requests depend on GitHub access and CORS. If a request fails, the previous map stays on screen.
 
 ## Generate a file
 

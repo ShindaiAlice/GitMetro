@@ -221,3 +221,10 @@ body[data-theme=summer] .dash{border-color:#61796a}
   #themes img{height:clamp(48px,11vw,84px)}
   #themes button[value=summer]{min-height:60px}
 }
+
+#lang{width:auto;max-width:162px;height:36px;appearance:auto;padding:0 7px;background:transparent;color:inherit}
+#lang option{background:white;color:#17202b}
+.exports button{padding-inline:5px}
+#themes button{overflow-wrap:anywhere}
+@media(max-width:560px){#lang{width:90px;min-width:0;font-size:12px}nav{gap:0}#help svg{display:none}.brand{font-size:19px}.brand svg{width:30px}}
+@media(max-width:365px){#lang{width:72px}.brand svg{display:none}}

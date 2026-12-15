@@ -1,5 +1,13 @@
 const $ = id => document.getElementById(id)
-let en = !navigator.language.startsWith('zh'), theme='summer', data=MetroData.demo
+const languages=MetroLanguages
+for(const [key,label] of Object.entries(languages)) $('lang').add(new Option(label,key))
+const prefix=navigator.language.split('-')[0]
+let locale=Object.keys(languages).find(k=>k.split('-')[0]===prefix)||'en'
+try{
+  const saved=localStorage.getItem('gitmetro.language')
+  if(Object.hasOwn(languages,saved)) locale=saved
+}catch{}
+let words, en, theme='summer', data=MetroData.demo
 let busy=false, selected=null
 const cache=new Map()
 const tr=(cn,english)=>en?english:cn
@@ -18,17 +26,17 @@ function status(text,error=false){
 }
 function message(){
   if(busy) return
-  if(data.demo) status(tr('示例数据 · 2025 年度','Demo data · 2025'))
-  else status('@'+data.user+' / '+data.year+' · '+(data.source||'GraphQL')+(data.partial?tr(' · 搜索结果不完整',' · Partial search results'):tr(' · 公开提交',' · Public commits')))
+  if(data.demo) status(words?words.Demo+' · 2025':tr('示例数据 · 2025 年度','Demo data · 2025'))
+  else status('@'+data.user+' / '+data.year+' · '+(data.source||'GraphQL')+(words?' · '+(data.partial?words.partial:words.public):data.partial?tr(' · 搜索结果不完整',' · Partial search results'):tr(' · 公开提交',' · Public commits')))
 }
 function detail(){
   if(!selected){
-    $('detail').textContent=tr('点击站点查看提交数','Select a station for details')
+    $('detail').textContent=words?.detail??tr('点击站点查看提交数','Select a station for details')
     return
   }
   const [i,j]=selected.split('-').map(Number)
   const l=data.lines[i]
-  $('detail').textContent=l.repo+'  ·  '+tr((j+1)+' 月',GitMetro.month[j])+'  ·  '+l.counts[j]+tr(' 次提交',' commits')
+  $('detail').textContent=l.repo+'  ·  '+new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2025,j,1))+'  ·  '+l.counts[j]+(words?' '+words.commits:tr(' 次提交',' commits'))
 }
 function paint(){
   document.body.dataset.theme=theme
@@ -44,19 +52,31 @@ function paint(){
   detail()
 }
 function translate(){
-  document.documentElement.lang=en?'en':'zh-CN'
+  en=locale!=='zh-CN'
+  const pack=MetroTranslations[locale]
+  words=pack?.words
+  $('lang').value=locale
+  document.documentElement.lang=locale
+  $('translated').replaceChildren(...(pack?.help||[]).map(text=>{
+    const p=document.createElement('p')
+    p.textContent=text
+    return p
+  }))
+  const aria=words||(!en?{close:'关闭',zoom:'缩放',full:'全屏',exit:'退出全屏'}:{close:'Close',zoom:'Zoom',full:'Fullscreen',exit:'Exit fullscreen'})
+  for(const [sel,key] of [['.close','close'],['#zoom','zoom'],['#expand','full'],['#exit','exit']])
+    document.querySelectorAll(sel).forEach(el=>el.setAttribute('aria-label',aria[key]))
   document.title=tr('GitMetro — GitHub 贡献线路图','GitMetro — GitHub contribution maps')
-  $('langText').textContent=tr('EN','中文')
+  if(words)document.title='GitMetro — '+words['GitHub contribution maps']
   $('zh').hidden=en
-  $('en').hidden=!en
+  $('en').hidden=locale!=='en'
   document.querySelectorAll('[data-en]').forEach(el=>{
     el.dataset.cn??=el.textContent
-    el.textContent=tr(el.dataset.cn,el.dataset.en)
+    el.textContent=words?.[el.dataset.en]??(words && el.id==='snapshot'?words.personal:tr(el.dataset.cn,el.dataset.en))
   })
   document.body.style.setProperty('--leaves','url("'+MetroArt.summer.foliage.src+'")')
   $('themes').replaceChildren()
   $('sources').replaceChildren()
-  const names=tr(['盛夏郑州','伯尔尼纳','东京夜行','野川樱季','江之电'],['Zhengzhou','Bernina','Tokyo night','Nogawa','Enoden'])
+  const names=words?[words.zhengzhou,words.bernina,words.tokyo,words.nogawa,words.enoden]:tr(['盛夏郑州','伯尔尼纳','东京夜行','野川樱季','江之电'],['Zhengzhou','Bernina','Tokyo night','Nogawa','Enoden'])
   Object.entries(GitMetro.themes).forEach(([id,p],i)=>{
     const b=document.createElement('button')
     b.value=id
@@ -80,7 +100,7 @@ function translate(){
       const branch=link.cloneNode(true)
       branch.href=photo.foliage.url
       branch.querySelector('img').src=photo.foliage.src
-      branch.querySelector('strong').textContent=tr('盛夏郑州 · 树影','Zhengzhou · Foliage')+' ↗'
+      branch.querySelector('strong').textContent=(words?words.zhengzhou+' · '+words.leaves:tr('盛夏郑州 · 树影','Zhengzhou · Foliage'))+' ↗'
       branch.querySelector('div').lastChild.textContent=photo.foliage.author+' · '+photo.foliage.license
       $('sources').append(branch)
     }
@@ -90,7 +110,11 @@ function translate(){
   message()
   paint()
 }
-$('lang').onclick=()=>{en=!en;translate()}
+$('lang').onchange=()=>{
+  locale=$('lang').value
+  try{localStorage.setItem('gitmetro.language',locale)}catch{}
+  translate()
+}
 $('motion').onchange=paint
 $('map').onclick=e=>{
   const el=e.target.closest('[data-stop]')
@@ -122,7 +146,7 @@ $('form').onsubmit=async e=>{
   controls.forEach(c=>c.disabled=true)
   try{
     if(!cache.has(key) && location.hostname==='127.0.0.1' && location.search==='?local=1'){
-      status(tr('正在查询 GitHub…','Searching GitHub…'))
+      status(words?.loading??tr('正在查询 GitHub…','Searching GitHub…'))
       MetroData.validate(name,year)
       const response=await fetch('/stats?'+new URLSearchParams({user:name,year}))
       const result=await response.json()
@@ -130,7 +154,7 @@ $('form').onsubmit=async e=>{
       cache.set(key,result)
     }
     if(!cache.has(key))cache.set(key,await MetroData.search(name,year,page=>{
-      status(tr('正在查询 GitHub，第 '+page+' 页…','Searching GitHub, page '+page+'…'))
+      status(words?.loading??tr('正在查询 GitHub，第 '+page+' 页…','Searching GitHub, page '+page+'…'))
     }))
     data=cache.get(key)
     selected=null
@@ -138,7 +162,7 @@ $('form').onsubmit=async e=>{
     paint()
     message()
   }catch(err){
-    status(tr(...(errors[err.message]||['查询失败，请检查网络后重试。','Request failed. Check your connection.']))+
+    status(words?(words[err.message]||words.network)+' '+words.unchanged:tr(...(errors[err.message]||['查询失败，请检查网络后重试。','Request failed. Check your connection.']))+
       tr(' 当前地图未更改。',' Map unchanged.'),true)
   }finally{
     controls.forEach(c=>c.disabled=false)

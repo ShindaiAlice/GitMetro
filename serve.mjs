@@ -3,7 +3,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
 import './data.js'
-const files = {'/':'text/html','/index.html':'text/html','/inter.woff2':'font/woff2','/style.css':'text/css','/app.js':'text/javascript','/art.js':'text/javascript','/map.js':'text/javascript','/data.js':'text/javascript'}
+const files = {'/':'text/html','/index.html':'text/html','/inter.woff2':'font/woff2','/style.css':'text/css','/locales.js':'text/javascript','/app.js':'text/javascript','/art.js':'text/javascript','/map.js':'text/javascript','/data.js':'text/javascript'}
 const server=createServer(async (req,res)=>{
   if(req.headers.host!==server.address().address+':'+server.address().port ||
     req.method!=='GET' || req.headers['sec-fetch-site']==='cross-site') return res.writeHead(403).end()

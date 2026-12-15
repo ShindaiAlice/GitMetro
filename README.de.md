@@ -1,0 +1,50 @@
+# GitMetro
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
+
+Gib einen Benutzernamen und ein Jahr ein. Die Karte zeigt bis zu fünf Repositories mit den meisten öffentlichen Commits. Das erste Beispiel ist fiktiv.
+
+![GitHub-Beitragskarte](examples/summer.svg)
+
+## Karte lesen
+
+Von Januar bis Dezember steht jede Linie für ein Repository und jede Station für einen aktiven Monat. Größere Stationen bedeuten mehr Commits. Weiße Stege verbinden benachbarte Linien, die im selben Monat aktiv waren. Wähle eine Station für die genaue Anzahl.
+
+Die durchgezogene Linie reicht vom ersten bis zum letzten aktiven Monat. Ohne Station gab es keine Commits. Striche und Zugtempo sind dekorativ.
+
+Die Suche liest bis zu 1.000 Ergebnisse in UTC und entfernt doppelte SHA-Werte. PARTIAL zeigt unvollständige Daten an. Die Zahlen können vom Profil abweichen.
+
+Speichere die Karte lokal als SVG mit optionaler Animation oder als statisches PNG.
+
+## Karte erstellen
+
+Starte den Server mit Node.js ab Version 22 und öffne die angezeigte Adresse. Unter Windows funktioniert auch Start.cmd.
+
+~~~sh
+node serve.mjs
+~~~
+
+## CLI · Node.js 22+
+
+~~~sh
+node cli.mjs USER 2025 summer metro.svg on
+node --test test.cjs
+~~~
+
+`summer` · `paper` · `night` · `sakura` · `mono`
+
+## GitHub Actions
+
+Ersetze Benutzernamen und Jahr. Aktiviere für Updates über GitHub Actions den Workflow und füge das Bild in die README deines Profils ein.
+
+[.github/workflows/metro.yml](.github/workflows/metro.yml) → Actions → Render GitMetro → Run workflow
+
+~~~md
+![GitMetro](./metro.svg)
+~~~
+
+## Bildquellen
+
+Zhengzhou kombiniert zwei zugeschnittene und getönte Fotos. Bitte die Quellen nennen und Bearbeitungen unter derselben Lizenz teilen.
+
+[MIT](LICENSE) · [CC BY-SA 4.0](CREDITS.md)

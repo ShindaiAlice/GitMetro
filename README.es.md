@@ -1,0 +1,50 @@
+# GitMetro
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
+
+Introduce un usuario y un año para ver hasta cinco repositorios con más commits públicos. El ejemplo inicial es ficticio.
+
+![Mapa de contribuciones de GitHub](examples/summer.svg)
+
+## Cómo leer el mapa
+
+De enero a diciembre, cada línea representa un repositorio y cada estación un mes activo. Cuanto mayor sea la estación, más commits habrá. Los enlaces blancos unen líneas vecinas activas el mismo mes. Selecciona una estación para ver el total.
+
+El tramo continuo va del primer al último mes activo. Sin estación no hay commits. Las líneas discontinuas y la velocidad son decorativas.
+
+La búsqueda lee hasta 1.000 resultados en UTC y elimina duplicados por SHA. PARTIAL indica datos incompletos. Las cifras pueden diferir de las del perfil.
+
+Exporta localmente un SVG con animación opcional o un PNG estático.
+
+## Crear mapa
+
+Usa Node.js 22 o posterior y abre la URL que aparece en la terminal. En Windows también puedes ejecutar Start.cmd.
+
+~~~sh
+node serve.mjs
+~~~
+
+## CLI · Node.js 22+
+
+~~~sh
+node cli.mjs USER 2025 summer metro.svg on
+node --test test.cjs
+~~~
+
+`summer` · `paper` · `night` · `sakura` · `mono`
+
+## GitHub Actions
+
+Sustituye el usuario y el año. Para actualizar el mapa con GitHub Actions, activa el flujo de trabajo y añade la imagen al README de tu perfil.
+
+[.github/workflows/metro.yml](.github/workflows/metro.yml) → Actions → Render GitMetro → Run workflow
+
+~~~md
+![GitMetro](./metro.svg)
+~~~
+
+## Créditos
+
+Zhengzhou combina dos fotos recortadas y teñidas. Conserva los créditos y comparte las adaptaciones con la misma licencia.
+
+[MIT](LICENSE) · [CC BY-SA 4.0](CREDITS.md)

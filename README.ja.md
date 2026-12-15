@@ -1,0 +1,50 @@
+# GitMetro
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
+
+ユーザー名と年を選ぶと、公開コミット数の多いリポジトリを最大5件、路線図にします。初期表示は架空の例です。
+
+![GitHub 貢献マップ](examples/summer.svg)
+
+## マップの見方
+
+左から1月〜12月。路線はリポジトリ、駅は活動月を表します。駅が大きいほどコミットが多く、同じ月に活動した隣の路線とは白い線でつながります。駅を選ぶと件数が表示されます。
+
+実線は最初から最後の活動月まで。駅のない月はコミットがありません。点線と列車の速度は演出です。
+
+検索は最大1,000件で、SHA の重複を除き UTC で集計します。PARTIAL は一部のみの集計を示します。プロフィールとは件数が異なる場合があります。
+
+アニメーション付き SVG と静止画 PNG を端末で保存できます。
+
+## マップを作成
+
+Node.js 22 以上で起動し、表示された URL を開きます。Windows では Start.cmd も使えます。
+
+~~~sh
+node serve.mjs
+~~~
+
+## CLI · Node.js 22+
+
+~~~sh
+node cli.mjs USER 2025 summer metro.svg on
+node --test test.cjs
+~~~
+
+`summer` · `paper` · `night` · `sakura` · `mono`
+
+## GitHub Actions
+
+ユーザー名と年を置き換えてください。GitHub Actions で更新するにはワークフローを有効にし、プロフィールの README に画像を追加します。
+
+[.github/workflows/metro.yml](.github/workflows/metro.yml) → Actions → Render GitMetro → Run workflow
+
+~~~md
+![GitMetro](./metro.svg)
+~~~
+
+## 写真の出典
+
+鄭州のテーマは写真2点を切り抜き、色調を調整して合成しています。クレジットを残し、改変版も同じライセンスで共有してください。
+
+[MIT](LICENSE) · [CC BY-SA 4.0](CREDITS.md)

@@ -2,7 +2,9 @@
 
 把一年的 GitHub 公开提交画成地铁线路图。每条线代表一个仓库，每个站点代表该仓库有提交的一个月。
 
-[English](README.md) · [盛夏郑州](examples/summer.svg) · [伯尔尼纳](examples/paper.svg) · [东京夜行](examples/night.svg) · [野川樱季](examples/sakura.svg) · [江之电](examples/mono.svg)
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
+
+[盛夏郑州](examples/summer.svg) · [伯尔尼纳](examples/paper.svg) · [东京夜行](examples/night.svg) · [野川樱季](examples/sakura.svg) · [江之电](examples/mono.svg)
 
 ![盛夏郑州主题演示](examples/summer.svg)
 
@@ -18,7 +20,7 @@ node serve.mjs
 
 输入用户名并选择年份，点击“生成地图”。点击站点查看仓库和当月提交数。SVG 可保留列车动画，PNG 是 2240 × 1320 静态图。查询失败时会保留上一张地图。
 
-直接打开 `index.html` 可离线查看虚构示例并导出。网页也可静态部署，保留同目录下的 style.css、app.js、map.js、art.js、data.js、inter.woff2 和 Inter-LICENSE.txt。浏览器直连 GitHub 受网络和跨域设置影响。
+直接打开 `index.html` 可离线查看虚构示例并导出。网页也可静态部署，保留同目录下的 style.css、locales.js、app.js、map.js、art.js、data.js、inter.woff2 和 Inter-LICENSE.txt。浏览器直连 GitHub 受网络和跨域设置影响。
 
 ## 命令行
 
