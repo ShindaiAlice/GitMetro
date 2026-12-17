@@ -2,7 +2,7 @@
 
 Turn a year of GitHub or local Git commits into a subway map. Each line follows a repository. Each station marks an active month.
 
-[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
+[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [26s demo · 中文](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.2.0/GitMetro-zh.mp4)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 

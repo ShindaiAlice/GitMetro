@@ -2,7 +2,7 @@
 
 把一年的 GitHub 公开提交或本地 Git 记录画成地铁线路图。每条线代表一个仓库，每个站点代表该仓库有提交的一个月。
 
-[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
+[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [26 秒中文演示](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.2.0/GitMetro-zh.mp4)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
