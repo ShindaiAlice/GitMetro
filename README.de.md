@@ -1,10 +1,18 @@
 # GitMetro
 
+[Im Browser öffnen](https://shindaialice.github.io/GitMetro/) · [Lokales Beispiel](https://shindaialice.github.io/GitMetro/?example=weekcard) · [ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
 Gib einen Benutzernamen und ein Jahr ein. Die Karte zeigt bis zu fünf Repositories mit den meisten öffentlichen Commits. Das erste Beispiel ist fiktiv.
 
 ![GitHub-Beitragskarte](examples/summer.svg)
+
+Wähle ein Jahr aus und lade ein bis fünf Dateien mit Git-Zeitstempeln. Der Browser verarbeitet die Dateien lokal. Du kannst JSON speichern und wieder öffnen sowie Namen vor dem Export ausblenden.
+
+~~~sh
+git log --no-merges --format=%aI > dates.txt
+~~~
 
 ## Karte lesen
 
@@ -28,6 +36,7 @@ node serve.mjs
 
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
+node cli.mjs --snapshot examples/local.json night map.svg off
 node --test test.cjs
 ~~~
 

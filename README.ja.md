@@ -1,10 +1,18 @@
 # GitMetro
 
+[ブラウザーで試す](https://shindaialice.github.io/GitMetro/) · [ローカルの例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
 ユーザー名と年を選ぶと、公開コミット数の多いリポジトリを最大5件、路線図にします。初期表示は架空の例です。
 
 ![GitHub 貢献マップ](examples/summer.svg)
+
+年を選んで Git の日付ファイルを 1〜5 個読み込めます。処理はブラウザー内で完結します。JSON の保存・再読み込みや、名前を隠した地図の書き出しにも対応しています。
+
+~~~sh
+git log --no-merges --format=%aI > dates.txt
+~~~
 
 ## マップの見方
 
@@ -28,6 +36,7 @@ node serve.mjs
 
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
+node cli.mjs --snapshot examples/local.json night map.svg off
 node --test test.cjs
 ~~~
 

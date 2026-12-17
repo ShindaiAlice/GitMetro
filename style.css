@@ -19,6 +19,10 @@ header .wrap{height:76px}
 .brand svg{color:var(--red)}
 .tag{border-left:1px solid #dadcd9;padding-left:20px;margin-left:22px;color:var(--muted);font-size:14px;font-weight:500}
 nav{margin-left:auto;gap:13px}
+.brand,nav a{color:inherit;text-decoration:none}
+nav a{font-size:14px;font-weight:550;white-space:nowrap;padding:6px}
+nav a:hover{text-decoration:underline}
+@media(max-width:640px){nav .github{display:none}}
 .icon{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 button,input,select{font:inherit;color:inherit}
 button,select,.toggle{cursor:pointer}
@@ -228,3 +232,13 @@ body[data-theme=summer] .dash{border-color:#61796a}
 #themes button{overflow-wrap:anywhere}
 @media(max-width:560px){#lang{width:90px;min-width:0;font-size:12px}nav{gap:0}#help svg{display:none}.brand{font-size:19px}.brand svg{width:30px}}
 @media(max-width:365px){#lang{width:72px}.brand svg{display:none}}
+.local-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+.local-tools button{background:#ffffffbd;border:1px solid var(--rule);font-size:13px;padding:7px 13px}
+.local-tools button:hover{background:white;border-color:var(--accent)}
+.local-tools .toggle{margin:0 0 0 auto;gap:11px;font-size:13px}
+#local-info code{display:block;background:#f0f4ee;color:#163b31;font-size:13px;padding:13px;border-radius:6px;overflow-wrap:anywhere;user-select:all}
+#local-info a{color:#175c4d}
+#local-info .primary{height:auto;min-height:44px}
+#local-info button.close{color:#182737}
+#map [data-stop]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@media(max-width:540px){.local-tools .toggle{margin:2px 0 0}.local-tools button{padding:7px 9px}}

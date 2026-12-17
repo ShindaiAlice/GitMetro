@@ -79,3 +79,69 @@ test('rate limits yield an actionable error',async t=>{
   t.mock.method(global,'fetch',async ()=>new Response('',{status:403}))
   await assert.rejects(search('alice',2024),/rate/)
 })
+
+const {snapshot,readSnapshot,fromLogs}=MetroData
+test('snapshot round trips through CLI and preserves only whitelisted fields',t=>{
+  const data={...demo,secret:'omit-me',lines:demo.lines.map(l=>({...l,url:'omit-me'}))}
+  const text=JSON.stringify(snapshot(data))
+  assert.doesNotMatch(text,/omit-me/)
+  const imported=readSnapshot('\uFEFF'+text)
+  assert.equal(render(imported),render(demo))
+  const {spawnSync}=require('node:child_process')
+  const {join}=require('node:path')
+  const dir=fs.mkdtempSync(join(require('node:os').tmpdir(),'gitmetro-'))
+  const file=join(dir,'map.json'), out=join(dir,'result.svg')
+  t.after(()=>{fs.rmSync(file,{force:true});fs.rmSync(out,{force:true});fs.rmdirSync(dir)})
+  fs.writeFileSync(file,text)
+  const result=spawnSync(process.execPath,['cli.mjs','--snapshot',file,'night',out,'off'],{encoding:'utf8',env:{...process.env,GITMETRO_TOKEN:'unused'}})
+  assert.equal(result.status,0,result.stderr)
+  assert.equal(fs.readFileSync(out,'utf8'),render(demo,'night',false))
+})
+test('masked JSON and SVG drop username, repository names and languages',()=>{
+  const original=JSON.stringify(demo)
+  const masked=snapshot(demo,true)
+  assert.equal(masked.user,'local')
+  assert.equal(masked.lines[0].repo,'local/project-01')
+  assert.deepEqual(masked.lines.map(l=>l.counts),demo.lines.map(l=>l.counts))
+  for(const text of [JSON.stringify(masked),render(masked).replace(/data:image[^"]+/g,'')]){
+    assert.doesNotMatch(text,/kairo|orbit-ui|TypeScript/)
+  }
+  assert.equal(JSON.stringify(demo),original)
+})
+test('rejects broken JSON, duplicate names, injected markup, oversized and negative counts',()=>{
+  const good=snapshot(demo), line=good.lines[0]
+  for(const patch of [{version:2},{user:'<script>'},{year:0},{demo:'true'},{lines:[]},
+    {lines:Array(6).fill(line)},{lines:[line,line]},{lines:[null]},
+    ...[{repo:'<x>'},{language:'x\ny'},{counts:[]},{counts:Array(12).fill(0)},
+       ...[null,-1,'1',.1,1000001].map(n=>({counts:[n,...line.counts.slice(1)]}))].map(p=>({lines:[{...line,...p}]}))]){
+    assert.throws(()=>readSnapshot(JSON.stringify({...good,...patch})))
+  }
+  assert.throws(()=>readSnapshot('not json'))
+})
+test('date lists use UTC, preserve distinct routes, skip inactive ones and reject invalid dates',()=>{
+  const logs=['2024-02-01T00:30:00+08:00\r\n2024-02-29T11:00:00Z\n','2023-01-01T01:00:00Z','2025-01-01T02:00:00+08:00']
+  const d=fromLogs(logs,2024)
+  assert.equal(d.lines.length,2)
+  assert.deepEqual(d.lines[0].counts,[1,1,0,0,0,0,0,0,0,0,0,0])
+  assert.equal(d.lines[1].counts[11],1)
+  assert.equal(d.lines[1].repo,'local/project-03')
+  assert.throws(()=>fromLogs(logs,2020),/noLocal/)
+  for(const input of [['2024-02-30T10:00:00Z'],['<bad>'],Array(6).fill(logs[0])]){
+    assert.throws(()=>fromLogs(input,2024))
+  }
+})
+test('all eight locales include the local import and export controls',()=>{
+  require('./locales.js')
+  assert.deepEqual(Object.keys(MetroLocal),Object.keys(MetroLanguages))
+  for(const words of Object.values(MetroLocal)){
+    for(const key of Object.keys(MetroLocal.en))assert.ok(words[key])
+  }
+})
+
+test('the Weekcard demo is an importable annual snapshot with 35 stops',()=>{
+  const data=readSnapshot(fs.readFileSync(__dirname+'/examples/local.json','utf8'))
+  assert.equal(data.demo,true)
+  assert.equal(data.lines.length,4)
+  assert.equal(data.lines.flatMap(l=>l.counts).reduce((a,b)=>a+b),467)
+  assert.equal(render(data).match(/data-stop=/g).length,35)
+})

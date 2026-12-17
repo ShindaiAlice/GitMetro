@@ -1,6 +1,8 @@
 # GitMetro
 
-把一年的 GitHub 公开提交画成地铁线路图。每条线代表一个仓库，每个站点代表该仓库有提交的一个月。
+把一年的 GitHub 公开提交或本地 Git 记录画成地铁线路图。每条线代表一个仓库，每个站点代表该仓库有提交的一个月。
+
+[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -9,6 +11,31 @@
 ![盛夏郑州主题演示](examples/summer.svg)
 
 网页默认显示“盛夏郑州”。这套主题使用小乔站列车实拍和独立的林叶照片，导出图采用 [CC BY-SA 4.0](CREDITS.md)，请保留署名并以相同许可分享改编版本。命令行和工作流保留原默认主题。
+
+## 从本地 Git 画图
+
+在仓库目录里，用 PowerShell、Bash 或 Zsh 运行下列命令。
+
+```sh
+git log --no-merges --format=%aI > dates.txt
+```
+
+先选年份，再点「导入本地数据」。选 1 到 5 份日期文件，每份对应一条线。命令导出当前分支所有作者的提交日期，排除合并提交。网页按 UTC 分月，跳过该年没有活动的文件，用项目编号代替文件名。相同时间的记录会分别计数，请避免重复导入同一份历史。文件由浏览器本地读取，单份不超过 2 MiB，支持 UTF-8 和带 BOM 的 UTF-16LE。
+
+点「保存 JSON」可保留每月计数。也可以导入[样例](examples/local.json)或 [Git Weekcard](https://github.com/ShindaiAlice/git-weekcard/blob/main/README.zh-CN.md) 从多个本地仓库按作者筛选、跨分支去重后生成的快照。导入 JSON 时使用文件中的年份。命令行同样可以离线画图。
+
+```sh
+node cli.mjs --snapshot examples/local.json night map.svg off
+```
+
+「隐藏名称」会替换地图和后续导出的 SVG、PNG、JSON 里的用户名和仓库名，同时去掉编程语言。输入框、原文件、年份和活跃规律仍保留。分享整屏截图前请检查输入框。
+
+<details>
+<summary>快照格式 v1</summary>
+
+顶层包含 `version: 1`、GitHub 格式的 `user`、2008 年至当前 UTC 年的整数 `year`，以及 1 到 5 条 `lines`。每条线都要有不重复的 `repo`，`counts` 按一月至十二月给出 12 个 0 到 1,000,000 的整数，至少有一个正数。可选字段包括线路的 `language` 和顶层布尔值 `partial`、`demo`。保存时只写入支持的字段。
+
+</details>
 
 ## 在本机运行
 
@@ -41,7 +68,7 @@ try { node serve.mjs --open } finally { Remove-Item Env:GITMETRO_TOKEN }
 
 ## 放到 GitHub 个人主页
 
-1. 将项目放在个人仓库。已有个人主页仓库时，按原目录复制 cli.mjs、data.js、art.js、map.js、test.cjs、examples/ 和 [.github/workflows/metro.yml](.github/workflows/metro.yml)，合并 .gitattributes 并保留 MIT 许可声明。
+1. 将项目放在个人仓库。已有个人主页仓库时，按原目录复制 cli.mjs、data.js、art.js、map.js、locales.js、test.cjs、examples/ 和 [.github/workflows/metro.yml](.github/workflows/metro.yml)，合并 .gitattributes 并保留 MIT 许可声明。
 2. 在默认分支选择 **Actions → Render GitMetro → Run workflow**。使用内置令牌，生成仓库所有者当年的地图，需要允许工作流写入 metro.svg。组织仓库请将 LOGIN 改为个人用户名。取消工作流中 schedule 和 cron 两行注释即可每周更新。
 3. 在同一仓库 README 中插入 `![我的 GitMetro 地图](./metro.svg)`。
 

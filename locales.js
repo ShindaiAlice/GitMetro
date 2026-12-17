@@ -316,3 +316,63 @@ globalThis.MetroTranslations = {
     ]
   }
 }
+
+// Local input instructions are available in every UI language.
+globalThis.MetroLocal = {
+  en: {
+    open:"Open local data",save:"Save JSON",hide:"Hide names",offline:"Local data",pick:"Choose files",
+    guide:"Open a GitMetro JSON snapshot or run this command in a local repository. Files are processed in this tab.",
+    logs:"Choose the year on the map first, then select up to five date files (.txt or .log, 2 MiB each). One file per route. Counts use UTC and include all authors on the current branch. File names stay out of the map.",
+    week:"Create monthly JSON for your own commits across local projects.",
+    empty:"No dates in the selected year. Map unchanged.",invalid:"Choose one valid snapshot or up to five Git date files (2 MiB each). Map unchanged.",pngError:"Could not create a PNG. Try SVG."
+  },
+  "zh-CN": {
+    open:"导入本地数据",save:"保存 JSON",hide:"隐藏名称",offline:"本地数据",pick:"选择文件",
+    guide:"可导入 GitMetro 的 JSON 快照，也可在本地仓库执行以下命令。文件只在当前页面内处理。",
+    logs:"先在地图选择年份，再选最多五份日期文件（.txt 或 .log，每份不超过 2 MiB）。一份文件对应一条线路，按 UTC 统计当前分支所有作者的提交。地图不显示文件名。",
+    week:"按作者汇总多个本地仓库，生成全年各月的 JSON。",
+    empty:"所选年份没有提交，已保留原图。",invalid:"请选择一份有效的 JSON 快照或最多五份日期文件，每份不超过 2 MiB。已保留原图。",pngError:"无法生成 PNG，请尝试 SVG。"
+  },
+  ja:{
+    open:"ローカルデータ",save:"JSON を保存",hide:"名前を隠す",offline:"ローカル",pick:"ファイルを選択",
+    guide:"GitMetro の JSON を開くか、手元のリポジトリで次のコマンドを実行します。ファイルはこのタブ内で処理されます。",
+    logs:"先に年を選び、日付ファイルを最大5つ選択（.txt または .log、各 2 MiB まで）。1ファイルが1路線です。現在のブランチの全員のコミットを UTC で集計します。ファイル名は表示しません。",
+    week:"複数のローカルプロジェクトから自分の月別集計 JSON を作成。",
+    empty:"選択した年にデータがありません。地図は変更されていません。",invalid:"有効な JSON 1つ、または日付ファイルを5つまで選択してください（各 2 MiB まで）。地図は変更されていません。",pngError:"PNG を作成できません。SVG をお試しください。"
+  },
+  ko:{
+    open:"로컬 데이터 열기",save:"JSON 저장",hide:"이름 숨기기",offline:"로컬 데이터",pick:"파일 선택",
+    guide:"GitMetro JSON을 열거나 로컬 저장소에서 다음 명령을 실행하세요. 파일은 이 탭에서 처리됩니다.",
+    logs:"먼저 연도를 고른 뒤 날짜 파일을 최대 5개 선택하세요(.txt 또는 .log, 각 2 MiB 이하). 파일 하나가 노선 하나입니다. 현재 브랜치의 모든 작성자를 UTC 기준으로 집계하며 파일 이름은 표시하지 않습니다.",
+    week:"여러 로컬 저장소에서 내 커밋을 월별로 집계한 JSON을 만듭니다.",
+    empty:"해당 연도에 데이터가 없어 지도를 그대로 유지합니다.",invalid:"유효한 JSON 1개 또는 날짜 파일 최대 5개를 선택하세요(각 2 MiB 이하). 기존 지도가 유지됩니다.",pngError:"PNG를 만들 수 없습니다. SVG를 사용해 보세요."
+  },
+  es:{
+    open:"Abrir datos locales",save:"Guardar JSON",hide:"Ocultar nombres",offline:"Datos locales",pick:"Elegir archivos",
+    guide:"Abre un JSON de GitMetro o ejecuta este comando en un repositorio local. La pestaña procesa los archivos.",
+    logs:"Elige primero el año y hasta cinco archivos de fechas (.txt o .log, 2 MiB por archivo). Cada archivo genera una línea con todos los autores de la rama actual en UTC. Los nombres de archivo se omiten.",
+    week:"Genera un JSON mensual con tus commits en varios proyectos locales.",
+    empty:"No hay fechas de ese año. El mapa no ha cambiado.",invalid:"Elige un JSON válido o hasta cinco archivos de fechas de 2 MiB como máximo. Se conserva el mapa.",pngError:"No se pudo crear el PNG. Prueba SVG."
+  },
+  fr:{
+    open:"Données locales",save:"Exporter JSON",hide:"Masquer les noms",offline:"Données locales",pick:"Choisir les fichiers",
+    guide:"Ouvrez un JSON GitMetro ou lancez cette commande dans un dépôt local. Les fichiers restent dans cet onglet.",
+    logs:"Choisissez l’année puis jusqu’à cinq fichiers de dates (.txt ou .log, 2 Mio chacun). Un fichier par ligne. Tous les auteurs de la branche courante sont inclus, en UTC. Les noms de fichiers sont masqués.",
+    week:"Générez un JSON de vos commits par mois dans plusieurs dépôts locaux.",
+    empty:"Aucune date pour cette année. Carte inchangée.",invalid:"Choisissez un JSON valide ou cinq fichiers de dates maximum (2 Mio chacun). Carte inchangée.",pngError:"Échec de création du PNG. Essayez le SVG."
+  },
+  de:{
+    open:"Lokale Daten öffnen",save:"JSON speichern",hide:"Namen ausblenden",offline:"Lokale Daten",pick:"Dateien auswählen",
+    guide:"Öffne eine GitMetro-JSON-Datei oder führe diesen Befehl in einem lokalen Repository aus. Dateien bleiben in diesem Tab.",
+    logs:"Wähle das Jahr und bis zu fünf Datumsdateien (.txt oder .log, je 2 MiB). Eine Linie pro Datei, alle Autoren des aktuellen Branches nach UTC. Dateinamen werden ausgeblendet.",
+    week:"Erstelle eine monatliche JSON-Übersicht eigener Commits aus mehreren lokalen Projekten.",
+    empty:"Keine Daten für dieses Jahr. Karte unverändert.",invalid:"Wähle eine gültige JSON-Datei oder bis zu fünf Datumsdateien (je 2 MiB). Karte unverändert.",pngError:"PNG konnte nicht erstellt werden. Versuche SVG."
+  },
+  "pt-BR":{
+    open:"Abrir dados locais",save:"Salvar JSON",hide:"Ocultar nomes",offline:"Dados locais",pick:"Escolher arquivos",
+    guide:"Abra um JSON do GitMetro ou execute este comando no repositório local. Os arquivos são processados nesta aba.",
+    logs:"Selecione o ano e até cinco arquivos de datas (.txt ou .log, até 2 MiB cada). Cada arquivo representa uma linha com todos os autores do ramo atual em UTC. Os nomes dos arquivos são omitidos.",
+    week:"Gere um JSON mensal dos seus commits em vários projetos locais.",
+    empty:"Sem datas no ano selecionado. O mapa não mudou.",invalid:"Escolha um JSON válido ou até cinco arquivos de datas (até 2 MiB cada). O mapa não mudou.",pngError:"Não foi possível criar o PNG. Tente SVG."
+  }
+}

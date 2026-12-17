@@ -102,5 +102,56 @@
     }
     return {user,year,lines:aggregate(rows),partial,source:'GraphQL'}
   }
-  root.MetroData = {demo,search,graph,aggregate,validate}
+  // Only this small, versioned subset of the data is shared between tools.
+  // Rebuild it field by field so imported metadata never reaches the renderer.
+  function snapshot(input, mask=false) {
+    if(!input || typeof input.user!=='string') throw Error('snapshot')
+    validate(input.user,input.year)
+    if(!Array.isArray(input.lines) || !input.lines.length || input.lines.length>5) throw Error('snapshot')
+    const used=new Set()
+    const lines=input.lines.map((line,i)=>{
+      if(typeof line?.repo!=='string' || !/^[\p{L}\p{N}_.+ -]{1,100}(?:\/[\p{L}\p{N}_.+ -]{1,100})?$/u.test(line.repo) ||
+        line.repo.split('/').some(s=>!s.trim()) || used.has(line.repo)) throw Error('snapshot')
+      used.add(line.repo)
+      const counts=line.counts
+      if(!Array.isArray(counts) || counts.length!==12 || !counts.some(Boolean) ||
+        !counts.every(n=>Number.isInteger(n)&&n>=0&&n<=1000000)) throw Error('snapshot')
+      const entry={repo:mask?'local/project-'+String(i+1).padStart(2,'0'):line.repo,counts:[...counts]}
+      if(!mask && line.language!=null){
+        if(typeof line.language!=='string'||line.language.length>64||/[\x00-\x1f\x7f<>]/.test(line.language))throw Error('snapshot')
+        entry.language=line.language
+      }
+      return entry
+    })
+    return {version:1,user:mask?'local':input.user,year:input.year,partial:input.partial===true,demo:input.demo===true,lines}
+  }
+
+  function readSnapshot(text){
+    let input
+    try{input=JSON.parse(text.replace(/^\uFEFF/,''))}catch{throw Error('snapshot')}
+    if(input?.version!==1 || ['partial','demo'].some(k=>k in input && typeof input[k]!=='boolean'))throw Error('snapshot')
+    return {...snapshot(input),source:'Snapshot'}
+  }
+
+  // One file per line on the map, one strict git %aI timestamp per commit.
+  function fromLogs(logs,year){
+    validate('local',year)
+    if(!logs.length||logs.length>5)throw Error('snapshot')
+    const lines=[]
+    for(const [i,log] of logs.entries()){
+      const counts=Array(12).fill(0)
+      for(const raw of log.split(/\r?\n/)){
+        const s=raw.trim()
+        if(!s)continue
+        if(!/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-]\d{2}:\d{2})$/.test(s))throw Error('snapshot')
+        const d=new Date(s)
+        if(!Number.isFinite(d.getTime()) || new Date(s.slice(0,10)).toISOString().slice(0,10)!==s.slice(0,10))throw Error('snapshot')
+        if(d.getUTCFullYear()===year) counts[d.getUTCMonth()]++
+      }
+      if(counts.some(Boolean)) lines.push({repo:'local/project-'+String(i+1).padStart(2,'0'),counts})
+    }
+    if(!lines.length)throw Error('noLocal')
+    return {user:'local',year,lines,partial:false,source:'Local'}
+  }
+  root.MetroData = {demo,search,graph,aggregate,validate,snapshot,readSnapshot,fromLogs}
 })(globalThis)

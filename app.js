@@ -8,6 +8,10 @@ try{
   if(Object.hasOwn(languages,saved)) locale=saved
 }catch{}
 let words, en, theme='summer', data=MetroData.demo
+let local
+function visibleData(){
+  return $('mask').checked?{...MetroData.snapshot(data,true),source:data.source}:data
+}
 let busy=false, selected=null
 const cache=new Map()
 const tr=(cn,english)=>en?english:cn
@@ -26,8 +30,10 @@ function status(text,error=false){
 }
 function message(){
   if(busy) return
-  if(data.demo) status(words?words.Demo+' · 2025':tr('示例数据 · 2025 年度','Demo data · 2025'))
-  else status('@'+data.user+' / '+data.year+' · '+(data.source||'GraphQL')+(words?' · '+(data.partial?words.partial:words.public):data.partial?tr(' · 搜索结果不完整',' · Partial search results'):tr(' · 公开提交',' · Public commits')))
+  const d=visibleData()
+  if(d.demo)status((words?.Demo??tr('示例数据','Demo data'))+' · '+d.year)
+  else if(['Snapshot','Local'].includes(d.source))status(local.offline+' · '+d.year+(d.partial?' · PARTIAL':''))
+  else status('@'+d.user+' / '+d.year+' · '+(d.source||'GraphQL')+(words?' · '+(d.partial?words.partial:words.public):d.partial?tr(' · 搜索结果不完整',' · Partial search results'):tr(' · 公开提交',' · Public commits')))
 }
 function detail(){
   if(!selected){
@@ -35,14 +41,13 @@ function detail(){
     return
   }
   const [i,j]=selected.split('-').map(Number)
-  const l=data.lines[i]
+  const l=visibleData().lines[i]
   $('detail').textContent=l.repo+'  ·  '+new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2025,j,1))+'  ·  '+l.counts[j]+(words?' '+words.commits:tr(' 次提交',' commits'))
 }
 function paint(){
   document.body.dataset.theme=theme
   $('demo').setAttribute('aria-pressed',!!data.demo)
-  if($('snapshot'))$('snapshot').setAttribute('aria-pressed',data===globalThis.personal)
-  $('map').innerHTML=GitMetro.render(data,theme,$('motion').checked)
+  $('map').innerHTML=GitMetro.render(visibleData(),theme,$('motion').checked)
   $('map').querySelectorAll('[data-stop]').forEach(el=>{
     el.setAttribute('tabindex','0')
     el.setAttribute('role','button')
@@ -52,6 +57,8 @@ function paint(){
   detail()
 }
 function translate(){
+  local=MetroLocal[locale]
+  document.querySelectorAll('[data-local]').forEach(el=>el.textContent=local[el.dataset.local])
   en=locale!=='zh-CN'
   const pack=MetroTranslations[locale]
   words=pack?.words
@@ -71,7 +78,7 @@ function translate(){
   $('en').hidden=locale!=='en'
   document.querySelectorAll('[data-en]').forEach(el=>{
     el.dataset.cn??=el.textContent
-    el.textContent=words?.[el.dataset.en]??(words && el.id==='snapshot'?words.personal:tr(el.dataset.cn,el.dataset.en))
+    el.textContent=words?.[el.dataset.en]??tr(el.dataset.cn,el.dataset.en)
   })
   document.body.style.setProperty('--leaves','url("'+MetroArt.summer.foliage.src+'")')
   $('themes').replaceChildren()
@@ -142,7 +149,7 @@ $('form').onsubmit=async e=>{
   const name=$('user').value.trim().replace(/^@/,'')
   const year=Number($('year').value)
   const key=name.toLowerCase()+'/'+year
-  const controls=[...$('form').elements,$('demo'),$('png'),$('svg')]
+  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data')]
   controls.forEach(c=>c.disabled=true)
   try{
     if(!cache.has(key) && location.hostname==='127.0.0.1' && location.search==='?local=1'){
@@ -170,6 +177,44 @@ $('form').onsubmit=async e=>{
   }
 }
 $('help').onclick=()=>$('info').showModal()
+$('open-data').onclick=()=>$('local-info').showModal()
+$('pick').onclick=()=>$('local-files').click()
+$('mask').onchange=()=>{paint();message()}
+$('local-files').onchange=async event=>{
+  const files=Array.from(event.target.files)
+  event.target.value=''
+  if(!files.length || busy)return
+  busy=true
+  $('pick').disabled=true
+  $('local-info').close()
+  const controls=[...$('form').elements,$('demo'),$('open-data')]
+  controls.forEach(c=>c.disabled=true)
+  try{
+    if(files.length>5 || files.some(f=>f.size>2*1024*1024))throw Error('snapshot')
+    const json=files.length===1 && /\.json$/i.test(files[0].name)
+    if(!json && !files.every(f=>/\.(log|txt)$/i.test(f.name)))throw Error('snapshot')
+    const texts=await Promise.all(files.map(async file=>{
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      // Windows PowerShell 5.1 redirects native commands to UTF-16LE by default.
+      const encoding=bytes[0]===255 && bytes[1]===254?'utf-16le':'utf-8'
+      return new TextDecoder(encoding,{fatal:true}).decode(bytes)
+    }))
+    const next=json?MetroData.readSnapshot(texts[0]):MetroData.fromLogs(texts,Number($('year').value))
+    data=next
+    selected=null
+    $('user').value=''
+    $('year').value=next.year
+    busy=false
+    paint()
+    message()
+  }catch(err){
+    status(err.message==='noLocal'?local.empty:local.invalid,true)
+  }finally{
+    busy=false
+    $('pick').disabled=false
+    controls.forEach(c=>c.disabled=false)
+  }
+}
 $('credit').onclick=()=>$('credits').showModal()
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('exit').onclick=()=>document.exitFullscreen()
@@ -183,18 +228,27 @@ $('expand').onclick=async()=>{
   else try{await $('stage').requestFullscreen()}catch{window.open(svgURL(false),'_blank','noopener')}
 }
 function svgURL(animate){
-  return URL.createObjectURL(new Blob([GitMetro.render(data,theme,animate)],{type:'image/svg+xml;charset=utf-8'}))
+  return URL.createObjectURL(new Blob([GitMetro.render(visibleData(),theme,animate)],{type:'image/svg+xml;charset=utf-8'}))
 }
-function save(url,ext){
+function downloadName(){
+  const current=visibleData()
+  return 'gitmetro-'+current.user+'-'+current.year+'-'+theme
+}
+function save(url,ext,name=downloadName()){
   const a=document.createElement('a')
   a.href=url
-  a.download='gitmetro-'+data.user+'-'+data.year+'-'+theme+'.'+ext
+  a.download=name+'.'+ext
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('json').onclick=()=>{
+  const output=MetroData.snapshot(visibleData())
+  save(URL.createObjectURL(new Blob([JSON.stringify(output,null,2)+'\n'],{type:'application/json'})),'json')
 }
 $('svg').onclick=()=>save(svgURL($('motion').checked),'svg')
 $('png').onclick=async()=>{
   const url=svgURL(false)
+  const name=downloadName()
   try{
     const img=new Image()
     img.src=url
@@ -203,7 +257,29 @@ $('png').onclick=async()=>{
     canvas.width=2240
     canvas.height=1320
     canvas.getContext('2d').drawImage(img,0,0,2240,1320)
-    canvas.toBlob(blob=>save(URL.createObjectURL(blob),'png'))
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve))
+    if(!blob)throw Error('png')
+    save(URL.createObjectURL(blob),'png',name)
+  }catch{
+    status(local.pngError,true)
   }finally{URL.revokeObjectURL(url)}
 }
+async function weekcardExample(){
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json')]
+  controls.forEach(c=>c.disabled=true)
+  try{
+    const response=await fetch('examples/local.json',{signal:AbortSignal.timeout(8000)})
+    if(!response.ok)throw Error('snapshot')
+    data=MetroData.readSnapshot(await response.text())
+    selected=null
+    $('year').value=data.year
+    paint()
+    message()
+  }catch{
+    status(local.invalid,true)
+  }finally{
+    controls.forEach(c=>c.disabled=false)
+  }
+}
 translate()
+if(location.protocol.startsWith('http') && new URLSearchParams(location.search).get('example')==='weekcard')weekcardExample()

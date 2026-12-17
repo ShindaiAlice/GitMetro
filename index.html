@@ -2,17 +2,19 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build an animated subway map from GitHub contributions, local Git dates or a Git Weekcard snapshot. Export SVG, PNG and JSON in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23d73526' rx='6'/%3E%3Cpath fill='white' d='M5 4h14v12H5zM5 21l4-6h6l4 6h-3l-2-3h-4l-2 3z'/%3E%3Cpath fill='%23d73526' d='M7 7h10v5H7z'/%3E%3C/svg%3E">
 <title>GitMetro — GitHub 贡献线路图</title>
 <link rel="stylesheet" href="style.css">
 <header><div class="wrap">
-<div class="brand"><svg width="52" height="32" viewBox="0 -1 40 24" fill="currentColor" aria-hidden="true">
+<a class="brand" href="https://github.com/ShindaiAlice/GitMetro" target="_blank" rel="noopener noreferrer" title="GitMetro on GitHub"><svg width="52" height="32" viewBox="0 -1 40 24" fill="currentColor" aria-hidden="true">
 <path d="M0 5H10V8H3ZM4 10H10V13H7ZM30 5H40L37 8H30ZM30 10H36L33 13H30ZM12 22L17 16H23L28 22H24L22 20H18L16 22Z"/>
 <rect x="12" width="16" height="17" rx="4"/>
 <path d="M14 5H26V10H14Z M15 12H18V14H15Z M22 12H25V14H22Z" fill="#fff"/>
-</svg>GitMetro</div>
+</svg>GitMetro</a>
 <span class="tag" data-en="GitHub contribution maps">GitHub 贡献线路图</span>
 <nav>
+<a class="github" href="https://github.com/ShindaiAlice/GitMetro" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 <button id="help"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5Q7 3 12 6Q17 3 21 5V19Q17 17 12 20Q7 17 3 19ZM12 6V20"/></svg><span data-en="Guide">读图指南</span></button>
 <select id="lang" aria-label="Language"></select>
 </nav>
@@ -46,8 +48,23 @@
 <span><b class="dash"></b><span data-en="Outside active span">活跃期外</span></span>
 <span id="detail" aria-live="polite"></span>
 </div>
+<div class="local-tools">
+<button id="open-data" data-local="open"></button>
+<button id="json" data-local="save"></button>
+<label class="toggle"><span data-local="hide"></span><input id="mask" type="checkbox"><i></i></label>
+</div>
 </section>
 </main>
+<dialog id="local-info">
+<button class="close" aria-label="Close">×</button>
+<h1 data-local="open"></h1>
+<p data-local="guide"></p>
+<code>git log --no-merges --format=%aI &gt; dates.txt</code>
+<p data-local="logs"></p>
+<p><a href="https://github.com/ShindaiAlice/git-weekcard" target="_blank" rel="noopener noreferrer">Git Weekcard ↗</a> · <span data-local="week"></span></p>
+<button id="pick" class="primary" data-local="pick"></button>
+<input id="local-files" type="file" accept=".json,.txt,.log" multiple hidden>
+</dialog>
 <dialog id="credits"><button class="close" aria-label="Close">×</button>
 <h1 data-en="Railway photography">铁路摄影来源</h1>
 <p data-en="Wikimedia Commons · Select a photo to visit its source page.">照片来自 Wikimedia Commons，点击可查看原图与许可。</p>

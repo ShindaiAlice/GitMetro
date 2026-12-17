@@ -1,10 +1,18 @@
 # GitMetro
 
+[웹에서 사용하기](https://shindaialice.github.io/GitMetro/) · [로컬 예제](https://shindaialice.github.io/GitMetro/?example=weekcard) · [ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
 사용자 이름과 연도를 입력하면 공개 커밋이 많은 저장소를 최대 5개까지 표시합니다. 첫 화면은 가상 예시입니다.
 
 ![GitHub 기여 지도](examples/summer.svg)
+
+연도를 선택하고 Git 날짜 파일을 1~5개 불러오세요. 파일은 브라우저 안에서 처리됩니다. JSON을 저장하거나 다시 열 수 있고, 이름을 숨긴 지도를 내보낼 수도 있습니다.
+
+~~~sh
+git log --no-merges --format=%aI > dates.txt
+~~~
 
 ## 지도 읽는 법
 
@@ -28,6 +36,7 @@ node serve.mjs
 
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
+node cli.mjs --snapshot examples/local.json night map.svg off
 node --test test.cjs
 ~~~
 

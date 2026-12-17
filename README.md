@@ -1,6 +1,8 @@
 # GitMetro
 
-Your year on GitHub as a subway map. Each line follows a public repository, and each station marks a month you committed to it.
+Turn a year of GitHub or local Git commits into a subway map. Each line follows a repository. Each station marks an active month.
+
+[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -9,6 +11,31 @@ Your year on GitHub as a subway map. Each line follows a public repository, and 
 ![Animated GitMetro map with five repositories and 44 active repository-months](examples/paper.svg)
 
 The browser opens on **Zhengzhou**. This theme pairs a real Xiaoqiao Station arrival with sunlit leaves. Keep the photo credits on exports and share adaptations under [CC BY-SA 4.0](CREDITS.md). To render it from the command line, use `node cli.mjs --demo 2025 summer summer.svg on`. The CLI and workflow still default to paper.
+
+## Bring your own Git history
+
+In a local repository, run the following in PowerShell, Bash or Zsh.
+
+```sh
+git log --no-merges --format=%aI > dates.txt
+```
+
+Pick a year, then **Open local data** and choose one to five date files, one per route. Each line is a strict ISO author date. This command counts every author on the current branch, excluding merge commits. GitMetro groups dates in UTC, skips inactive files and uses project numbers instead of filenames. Identical dates count separately. Use distinct repositories to avoid counting the same work twice. The browser reads these files locally. Each file can be up to 2 MiB, encoded as UTF-8 or UTF-16LE with a BOM.
+
+**Save JSON** preserves monthly counts. Reopen [an example](examples/local.json) or a snapshot from [Git Weekcard](https://github.com/ShindaiAlice/git-weekcard) to include local projects across branches and filter by author. JSON sets its own year. You can also render it without a network connection.
+
+```sh
+node cli.mjs --snapshot examples/local.json night map.svg off
+```
+
+**Hide names** replaces the username and repository names and drops language labels in the map and new SVG, PNG and JSON files. The input field, original files, year and activity patterns remain visible. Check the whole screen before sharing a screenshot.
+
+<details>
+<summary>Snapshot format v1</summary>
+
+Use a GitHub-style `user`, a numeric UTC `year` from 2008 through the current year, `version: 1`, and one to five `lines`. Each route has a distinct `repo` label and twelve integer `counts` from January to December (0–1,000,000 each, at least one positive). Optional fields are `language` on a route and booleans `partial` and `demo` at the top level. The reader rebuilds the supported fields. Save JSON excludes extra metadata.
+
+</details>
 
 ## Try it
 
@@ -34,7 +61,7 @@ Replace the login and year with your own. Syntax is `node cli.mjs USER [YEAR] [T
 
 ## Profile README
 
-1. Put the project in a personal repository. For an existing profile repository copy `cli.mjs`, `data.js`, `art.js`, `map.js`, `test.cjs`, `examples/`, `.gitattributes` and [the workflow](.github/workflows/metro.yml) into the same relative locations. Merge any existing attributes. Keep the MIT license notice.
+1. Put the project in a personal repository. For an existing profile repository copy `cli.mjs`, `data.js`, `art.js`, `map.js`, `locales.js`, `test.cjs`, `examples/`, `.gitattributes` and [the workflow](.github/workflows/metro.yml) into the same relative locations. Merge any existing attributes. Keep the MIT license notice.
 2. Run **Actions → Render GitMetro → Run workflow** on the default branch. The workflow uses the repository owner's login and the built-in GitHub token. It needs permission to commit `metro.svg`. For an organization, replace the LOGIN value with a user login. For weekly updates uncomment both schedule lines.
 3. Embed the file in that repository's README.
 
