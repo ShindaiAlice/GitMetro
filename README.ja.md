@@ -10,6 +10,8 @@
 
 年を選んで Git の日付ファイルを 1〜5 個読み込めます。処理はブラウザー内で完結します。JSON の保存・再読み込みや、名前を隠した地図の書き出しにも対応しています。
 
+**地図を共有** でユーザー名、リポジトリ名、言語を省いたリンクを作成できます。リンクを知る人は誰でも年、月別のコミット数、テーマを閲覧できます。
+
 ~~~sh
 git log --no-merges --format=%aI > dates.txt
 ~~~
@@ -37,6 +39,7 @@ node serve.mjs
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
 node cli.mjs --snapshot examples/local.json night map.svg off
+node cli.mjs --link examples/local.json night on
 node --test test.cjs
 ~~~
 

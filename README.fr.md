@@ -10,6 +10,8 @@ Indiquez un identifiant et une année pour afficher les cinq dépôts ayant le p
 
 Choisissez une année et importez un à cinq fichiers de dates Git. Le navigateur traite les fichiers localement. Enregistrez et rouvrez le JSON ou masquez les noms avant l’exportation.
 
+**Partager la carte** crée un lien sans nom de compte, nom de dépôt ni langage. Toute personne disposant du lien peut voir l’année, les totaux mensuels et le thème.
+
 ~~~sh
 git log --no-merges --format=%aI > dates.txt
 ~~~
@@ -37,6 +39,7 @@ node serve.mjs
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
 node cli.mjs --snapshot examples/local.json night map.svg off
+node cli.mjs --link examples/local.json night on
 node --test test.cjs
 ~~~
 

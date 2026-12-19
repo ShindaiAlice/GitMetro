@@ -23,7 +23,8 @@ const errors={
 }
 const now=new Date().getUTCFullYear()
 for(let i=now;i>=2008;i--) $('year').add(new Option(i,i))
-$('motion').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+$('motion').checked=!reducedMotion.matches
 function status(text,error=false){
   $('status').textContent=text
   $('status').className=error?'error':''
@@ -149,7 +150,7 @@ $('form').onsubmit=async e=>{
   const name=$('user').value.trim().replace(/^@/,'')
   const year=Number($('year').value)
   const key=name.toLowerCase()+'/'+year
-  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data')]
+  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data'),$('share')]
   controls.forEach(c=>c.disabled=true)
   try{
     if(!cache.has(key) && location.hostname==='127.0.0.1' && location.search==='?local=1'){
@@ -174,6 +175,7 @@ $('form').onsubmit=async e=>{
   }finally{
     controls.forEach(c=>c.disabled=false)
     busy=false
+    applyPendingLink()
   }
 }
 $('help').onclick=()=>$('info').showModal()
@@ -187,7 +189,7 @@ $('local-files').onchange=async event=>{
   busy=true
   $('pick').disabled=true
   $('local-info').close()
-  const controls=[...$('form').elements,$('demo'),$('open-data')]
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('share')]
   controls.forEach(c=>c.disabled=true)
   try{
     if(files.length>5 || files.some(f=>f.size>2*1024*1024))throw Error('snapshot')
@@ -213,6 +215,7 @@ $('local-files').onchange=async event=>{
     busy=false
     $('pick').disabled=false
     controls.forEach(c=>c.disabled=false)
+    applyPendingLink()
   }
 }
 $('credit').onclick=()=>$('credits').showModal()
@@ -246,6 +249,32 @@ $('json').onclick=()=>{
   save(URL.createObjectURL(new Blob([JSON.stringify(output,null,2)+'\n'],{type:'application/json'})),'json')
 }
 $('svg').onclick=()=>save(svgURL($('motion').checked),'svg')
+$('share').onclick=()=>{
+  const hash=MetroData.shareHash(data,theme,$('motion').checked)
+  const preview=MetroData.readHash(hash)
+  const svg=GitMetro.render(preview.data,preview.theme,false)
+  $('share-preview').src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
+  $('share-url').value=document.querySelector('link[rel="canonical"]').href+hash
+  $('copy-status').textContent=''
+  $('share-info').showModal()
+}
+$('share-info').onclose=()=>{
+  URL.revokeObjectURL($('share-preview').src)
+  $('share-preview').removeAttribute('src')
+  $('share-url').value=''
+}
+$('share-url').onclick=()=> $('share-url').select()
+$('copy-link').onclick=async()=>{
+  const field=$('share-url')
+  try{
+    await navigator.clipboard.writeText(field.value)
+    $('copy-status').textContent=local.copied
+  }catch{
+    field.focus()
+    field.select()
+    $('copy-status').textContent=local.manual
+  }
+}
 $('png').onclick=async()=>{
   const url=svgURL(false)
   const name=downloadName()
@@ -265,7 +294,8 @@ $('png').onclick=async()=>{
   }finally{URL.revokeObjectURL(url)}
 }
 async function weekcardExample(){
-  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json')]
+  busy=true
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json'),$('share')]
   controls.forEach(c=>c.disabled=true)
   try{
     const response=await fetch('examples/local.json',{signal:AbortSignal.timeout(8000)})
@@ -273,13 +303,38 @@ async function weekcardExample(){
     data=MetroData.readSnapshot(await response.text())
     selected=null
     $('year').value=data.year
+    busy=false
     paint()
     message()
   }catch{
     status(local.invalid,true)
   }finally{
+    busy=false
     controls.forEach(c=>c.disabled=false)
+    applyPendingLink()
   }
 }
+let linkPending=false
+function applyPendingLink(){
+  if(!linkPending||busy)return
+  linkPending=false
+  if(!location.hash.startsWith('#map='))return
+  try{
+    const link=MetroData.readHash(location.hash)
+    data=link.data
+    theme=link.theme
+    $('motion').checked=link.motion&&!reducedMotion.matches
+    $('mask').checked=true
+    $('year').value=data.year
+    $('user').value=''
+    selected=null
+    paint()
+    message()
+  }catch{
+    status(local.badLink,true)
+  }
+}
+window.addEventListener('hashchange',()=>{linkPending=true;applyPendingLink()})
 translate()
-if(location.protocol.startsWith('http') && new URLSearchParams(location.search).get('example')==='weekcard')weekcardExample()
+if(location.hash.startsWith('#map=')){linkPending=true;applyPendingLink()}
+else if(location.protocol.startsWith('http') && new URLSearchParams(location.search).get('example')==='weekcard')weekcardExample()

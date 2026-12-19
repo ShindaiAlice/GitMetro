@@ -10,6 +10,8 @@ Gib einen Benutzernamen und ein Jahr ein. Die Karte zeigt bis zu fünf Repositor
 
 Wähle ein Jahr aus und lade ein bis fünf Dateien mit Git-Zeitstempeln. Der Browser verarbeitet die Dateien lokal. Du kannst JSON speichern und wieder öffnen sowie Namen vor dem Export ausblenden.
 
+**Karte teilen** erstellt einen Link ohne Benutzername, Repository-Namen oder Programmiersprachen. Alle mit dem Link sehen das Jahr, die monatlichen Zahlen und das Design.
+
 ~~~sh
 git log --no-merges --format=%aI > dates.txt
 ~~~
@@ -37,6 +39,7 @@ node serve.mjs
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
 node cli.mjs --snapshot examples/local.json night map.svg off
+node cli.mjs --link examples/local.json night on
 node --test test.cjs
 ~~~
 

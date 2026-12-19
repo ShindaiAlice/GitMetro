@@ -12,6 +12,14 @@ Turn a year of GitHub or local Git commits into a subway map. Each line follows 
 
 The browser opens on **Zhengzhou**. This theme pairs a real Xiaoqiao Station arrival with sunlit leaves. Keep the photo credits on exports and share adaptations under [CC BY-SA 4.0](CREDITS.md). To render it from the command line, use `node cli.mjs --demo 2025 summer summer.svg on`. The CLI and workflow still default to paper.
 
+## Share a map by link
+
+[Open a shared Tokyo night map](https://shindaialice.github.io/GitMetro/#map=1.2025.night.3.12-15-21-0-32-17-0-15-36-19-41-21.0-0-12-11-8-20-18-7-0-18-24-7.6-13-0-0-11-12-7-9-0-4-11-3.0-0-0-5-4-0-6-2-8-5-7-0). Choose **Share map** to preview the result, then **Copy link**. Links always use project numbers, even when **Hide names** is off. The preview omits the account name, repository names and languages, so route colors may change.
+
+Anyone with the link can read the year, monthly counts, display settings and sample or partial flags. The data lives after `#map=` in the URL. Creating the link does not upload a snapshot. The recipient opens the hosted page and can inspect stations or download a copy without querying GitHub for contributions. Share only counts you are comfortable disclosing. Recipients who prefer reduced motion see a still map by default.
+
+To print the same link from a saved snapshot without opening a browser, run `node cli.mjs --link examples/local.json night on`. The optional theme and animation default to `paper` and `on`.
+
 ## Bring your own Git history
 
 In a local repository, run the following in PowerShell, Bash or Zsh.

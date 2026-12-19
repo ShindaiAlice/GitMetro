@@ -4,23 +4,30 @@ import './art.js'
 import './map.js'
 import {readFile,stat,writeFile} from 'node:fs/promises'
 
-const [user,year=String(new Date().getUTCFullYear()),theme='paper',file='metro.svg',motion='on']=process.argv.slice(2)
+const [user,year=String(new Date().getUTCFullYear()),theme='paper',...rest]=process.argv.slice(2)
+const link=user==='--link'
+const [file='metro.svg',motion='on']=link?[undefined,...rest]:rest
 if(!user || user==='--help'){
-  console.log('node cli.mjs USER [YEAR] [summer|paper|night|sakura|mono] [out.svg] [on|off]\nnode cli.mjs --snapshot FILE.json [THEME] [out.svg] [on|off]\nUse --demo as USER for the sample, or set GITMETRO_TOKEN for GraphQL.')
+  console.log('node cli.mjs USER [YEAR] [summer|paper|night|sakura|mono] [out.svg] [on|off]\nnode cli.mjs --snapshot FILE.json [THEME] [out.svg] [on|off]\nnode cli.mjs --link FILE.json [THEME] [on|off]\nUse --demo as USER for the sample, or set GITMETRO_TOKEN for GraphQL.')
   process.exit(user?0:1)
 }
 try{
   if(!Object.hasOwn(GitMetro.themes,theme) || !file.endsWith('.svg') || !['on','off'].includes(motion)) throw Error('Invalid theme, output extension or animation option')
   const token=process.env.GITMETRO_TOKEN
   let data
-  if(user==='--snapshot'){
+  if(user==='--snapshot'||link){
+    if(link && rest.length>1)throw Error('Use --link FILE.json [THEME] [on|off]')
     if(!process.argv[3] || !year.toLowerCase().endsWith('.json') || (await stat(year)).size>2*1024*1024)
       throw Error('Expected a snapshot JSON file up to 2 MiB')
     data=MetroData.readSnapshot(await readFile(year,'utf8'))
   }else data=user==='--demo'?MetroData.demo:token?await MetroData.graph(user,Number(year),token):await MetroData.search(user,Number(year))
   if(data.partial)console.warn('Partial results: some activity may be missing.')
-  await writeFile(file,GitMetro.render(data,theme,motion==='on'))
-  console.log('@'+data.user+' · '+data.year+' → '+file)
+  if(link){
+    console.log('https://shindaialice.github.io/GitMetro/'+MetroData.shareHash(data,theme,motion==='on'))
+  }else{
+    await writeFile(file,GitMetro.render(data,theme,motion==='on'))
+    console.log('@'+data.user+' · '+data.year+' → '+file)
+  }
 }catch(e){
   console.error('GitMetro:',e.message)
   process.exitCode=1

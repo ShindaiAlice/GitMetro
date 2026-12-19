@@ -145,3 +145,56 @@ test('the Weekcard demo is an importable annual snapshot with 35 stops',()=>{
   assert.equal(data.lines.flatMap(l=>l.counts).reduce((a,b)=>a+b),467)
   assert.equal(render(data).match(/data-stop=/g).length,35)
 })
+
+test('map links preserve counts and settings across themes without names or language data',()=>{
+  const original=JSON.stringify(demo)
+  for(const theme of Object.keys(themes))for(const motion of [true,false]){
+    const input={...demo,partial:true,token:'extra-metadata'}
+    const hash=MetroData.shareHash(input,theme,motion)
+    assert.doesNotMatch(hash,/kairo|orbit-ui|TypeScript|extra-metadata/)
+    const view=MetroData.readHash(hash)
+    assert.equal(view.theme,theme)
+    assert.equal(view.motion,motion)
+    assert.deepEqual(view.data,{...snapshot(input,true),source:'Snapshot'})
+    assert.equal(MetroData.shareHash(view.data,view.theme,view.motion),hash)
+  }
+  assert.equal(JSON.stringify(demo),original)
+})
+test('versioned share links accept one to five routes and reject malformed or excessive counts',()=>{
+  const row='10-0-0-0-0-0-0-0-0-0-0-2'
+  const head='#map=1.2025.night.1.'
+  const link=head+row
+  assert.equal(MetroData.readHash(link).data.lines[0].counts[11],2)
+  const max=head+Array(5).fill(Array(12).fill('1000000').join('-')).join('.')
+  assert.ok(max.length<=512)
+  assert.equal(MetroData.readHash(max).data.lines.length,5)
+  for(const bad of [null,head,'',link.replace('=1.','=2.'),link.replace('2025','2007'),
+    link.replace('night','constructor'),link.replace('.1.10','.9.10'),head+row.slice(0,-2),
+    head+Array(6).fill(row).join('.'),head+'0-'.repeat(11)+'0',head+'1'.repeat(513),
+    ...['000','1e3','-1','3.5','%20','1000001','<img>','3x'].map(v=>head+v+row.slice(2))]){
+    assert.throws(()=>MetroData.readHash(bad))
+  }
+})
+test('the Weekcard share protocol includes fixed demo and partial flags',()=>{
+  const input=readSnapshot(fs.readFileSync(__dirname+'/examples/local.json','utf8'))
+  const hash=MetroData.shareHash(input,'night',true)
+  assert.ok(hash.startsWith('#map=1.2025.night.3.12-15-21-'))
+  assert.ok(MetroData.shareHash({...input,partial:true,demo:false},'paper',false).startsWith('#map=1.2025.paper.4.'))
+})
+
+test('offline CLI link matches the browser and never reuses a source username',t=>{
+  const {spawnSync}=require('node:child_process')
+  const path=require('node:path')
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'metro-link-'))
+  const file=path.join(dir,'private-name.json')
+  fs.writeFileSync(file,JSON.stringify(snapshot(demo)))
+  t.after(()=>{fs.rmSync(file,{force:true});fs.rmdirSync(dir)})
+  const run=(...args)=>spawnSync(process.execPath,[path.resolve('cli.mjs'),'--link',file,...args],
+    {cwd:dir,encoding:'utf8',env:{...process.env,GITMETRO_TOKEN:'unused'}})
+  const result=run('night','off')
+  assert.equal(result.status,0,result.stderr)
+  assert.equal(result.stdout.trim(),'https://shindaialice.github.io/GitMetro/'+MetroData.shareHash(demo,'night',false))
+  assert.doesNotMatch(result.stdout,/kairo|private-name|orbit-ui/)
+  assert.equal(run('night','output.svg').status,1)
+  assert.deepEqual(fs.readdirSync(dir),['private-name.json'])
+})

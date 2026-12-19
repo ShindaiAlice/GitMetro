@@ -10,6 +10,8 @@
 
 연도를 선택하고 Git 날짜 파일을 1~5개 불러오세요. 파일은 브라우저 안에서 처리됩니다. JSON을 저장하거나 다시 열 수 있고, 이름을 숨긴 지도를 내보낼 수도 있습니다.
 
+**지도 공유**로 사용자 이름, 저장소 이름과 언어를 제외한 링크를 만듭니다. 링크를 가진 사람은 누구나 연도, 월별 커밋 수와 테마를 볼 수 있습니다.
+
 ~~~sh
 git log --no-merges --format=%aI > dates.txt
 ~~~
@@ -37,6 +39,7 @@ node serve.mjs
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
 node cli.mjs --snapshot examples/local.json night map.svg off
+node cli.mjs --link examples/local.json night on
 node --test test.cjs
 ~~~
 

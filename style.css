@@ -235,6 +235,14 @@ body[data-theme=summer] .dash{border-color:#61796a}
 .local-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
 .local-tools button{background:#ffffffbd;border:1px solid var(--rule);font-size:13px;padding:7px 13px}
 .local-tools button:hover{background:white;border-color:var(--accent)}
+.local-tools #share{background:#183b31;border-color:#183b31;color:#fff}
+.local-tools #share:hover{background:#265f4f}
+#share-info{width:min(510px,94vw);padding:22px 24px}
+#share-preview{display:block;clear:both;width:100%;height:auto;border-radius:9px;margin:15px 0 0}
+#share-info p{line-height:1.55;margin:14px 0}
+#share-url{display:block;width:100%;background:#f6f8f6;border-radius:8px;border:1px solid #c3cec9;padding:10px;resize:vertical;font:13px/1.5 Consolas,monospace;color:#204337;overflow-wrap:anywhere}
+#copy-link{margin-top:12px;min-height:44px;height:auto}
+#copy-status:not(:empty){padding-top:9px;font-size:14px}
 .local-tools .toggle{margin:0 0 0 auto;gap:11px;font-size:13px}
 #local-info code{display:block;background:#f0f4ee;color:#163b31;font-size:13px;padding:13px;border-radius:6px;overflow-wrap:anywhere;user-select:all}
 #local-info a{color:#175c4d}

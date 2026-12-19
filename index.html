@@ -61,10 +61,20 @@
 <div class="local-tools">
 <button id="open-data" data-local="open"></button>
 <button id="json" data-local="save"></button>
+<button id="share" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span data-local="share"></span></button>
 <label class="toggle"><span data-local="hide"></span><input id="mask" type="checkbox"><i></i></label>
 </div>
 </section>
 </main>
+<dialog id="share-info" aria-labelledby="share-title" aria-describedby="share-guide">
+<button class="close" aria-label="Close">×</button>
+<h1 id="share-title" data-local="share"></h1>
+<img id="share-preview" alt="" width="1120" height="660">
+<p id="share-guide" data-local="shareGuide"></p>
+<textarea id="share-url" rows="3" readonly spellcheck="false" aria-labelledby="share-title"></textarea>
+<button id="copy-link" class="primary" data-local="copy"></button>
+<div id="copy-status" role="status"></div>
+</dialog>
 <dialog id="local-info">
 <button class="close" aria-label="Close">×</button>
 <h1 data-local="open"></h1>

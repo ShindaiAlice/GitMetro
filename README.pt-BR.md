@@ -10,6 +10,8 @@ Informe um usuário e o ano para ver até cinco repositórios com mais commits p
 
 Escolha um ano e importe de um a cinco arquivos de datas do Git. O navegador processa os arquivos localmente. Salve e reabra o JSON ou oculte os nomes antes de exportar o mapa.
 
+**Compartilhar mapa** gera um link sem usuário, nomes de repositórios ou linguagens. Quem tiver o link poderá ver o ano, a contagem mensal e o tema.
+
 ~~~sh
 git log --no-merges --format=%aI > dates.txt
 ~~~
@@ -37,6 +39,7 @@ node serve.mjs
 ~~~sh
 node cli.mjs USER 2025 summer metro.svg on
 node cli.mjs --snapshot examples/local.json night map.svg off
+node cli.mjs --link examples/local.json night on
 node --test test.cjs
 ~~~
 

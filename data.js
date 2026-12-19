@@ -153,5 +153,27 @@
     if(!lines.length)throw Error('noLocal')
     return {user:'local',year,lines,partial:false,source:'Local'}
   }
-  root.MetroData = {demo,search,graph,aggregate,validate,snapshot,readSnapshot,fromLogs}
+  // Version 1 contains only presentation flags and counts. Never serialize
+  // the source object, even if the export UI currently shows real names.
+  function shareHash(input,theme,motion){
+    const data=snapshot(input,true)
+    if(!Object.hasOwn(root.GitMetro.themes,theme)||typeof motion!=='boolean')throw Error('share')
+    const flags=Number(motion)+2*Number(data.demo)+4*Number(data.partial)
+    return '#map='+[1,data.year,theme,flags,...data.lines.map(l=>l.counts.join('-'))].join('.')
+  }
+
+  function readHash(hash){
+    if(typeof hash!=='string'||hash.length>512||!hash.startsWith('#map=1.'))throw Error('share')
+    const [year,theme,flags,...rows]=hash.slice(7).split('.')
+    if(!/^\d{4}$/.test(year)||!Object.hasOwn(root.GitMetro.themes,theme)||!/^[0-7]$/.test(flags)||
+       rows.length<1||rows.length>5)throw Error('share')
+    const lines=rows.map((row,i)=>{
+      const cells=row.split('-')
+      if(cells.length!==12||cells.some(v=>!/^(?:0|[1-9]\d{0,6})$/.test(v)))throw Error('share')
+      return {repo:'local/project-'+String(i+1).padStart(2,'0'),counts:cells.map(Number)}
+    })
+    const data=snapshot({user:'local',year:Number(year),demo:!!(flags&2),partial:!!(flags&4),lines})
+    return {data:{...data,source:'Snapshot'},theme,motion:!!(flags&1)}
+  }
+  root.MetroData = {demo,search,graph,aggregate,validate,snapshot,readSnapshot,fromLogs,shareHash,readHash}
 })(globalThis)
