@@ -58,6 +58,14 @@
 <span><b class="dash"></b><span data-en="Outside active span">活跃期外</span></span>
 <span id="detail" aria-live="polite"></span>
 </div>
+<div class="journey">
+  <button id="ride" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path class="start" d="M7 4v16l13-8z"/><path class="pause" d="M8 5v14M16 5v14"/></svg></button>
+  <div id="months" role="group"></div>
+  <button id="ticket" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6zM15 5v3m0 3v2m0 3v3"/></svg>
+    <span data-ride="ticket"></span>
+  </button>
+</div>
 <div class="local-tools">
 <button id="open-data" data-local="open"></button>
 <button id="json" data-local="save"></button>
@@ -66,6 +74,20 @@
 </div>
 </section>
 </main>
+<dialog id="ticket-info" aria-labelledby="ticket-title">
+  <button class="close" aria-label="Close">×</button>
+  <h1 id="ticket-title" data-ride="ticket"></h1>
+  <div class="ticket-options">
+    <select id="ticket-month"></select>
+    <label class="toggle"><span data-local="hide"></span><input id="ticket-mask" type="checkbox" checked><i></i></label>
+  </div>
+  <img id="ticket-preview" alt="" width="1120" height="560">
+  <p id="ticket-total" role="status"></p>
+  <div class="exports">
+    <button id="ticket-svg" class="save"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-en="Save SVG">下载 SVG</span></button>
+    <button id="ticket-png"><span data-en="Save PNG">下载 PNG</span></button>
+  </div>
+</dialog>
 <dialog id="share-info" aria-labelledby="share-title" aria-describedby="share-guide">
 <button class="close" aria-label="Close">×</button>
 <h1 id="share-title" data-local="share"></h1>
@@ -104,6 +126,7 @@
 <p>SVG 可保留动画，适合嵌入 README。PNG 为 2 倍分辨率静态图。所有导出均在本地完成。</p>
 </div>
 <div id="translated"></div>
+<p data-ride="guide"></p>
 <div id="en" hidden>
 <p>Enter a GitHub login and year. Your browser queries GitHub directly for public commits and displays the top five repositories. The initial map is fictional.</p>
 <p>Read left to right, January through December. Each line is a repository. Colors favor programming languages. Larger stops mean more commits. White connectors join neighboring lines active in the same month. Select a stop for details. On small screens, use the magnifier and scroll sideways.</p>

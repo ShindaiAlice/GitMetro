@@ -8,6 +8,8 @@ Informe um usuário e o ano para ver até cinco repositórios com mais commits p
 
 ![Mapa de contribuições do GitHub](examples/summer.svg)
 
+**Passe mensal** · Escolha um mês abaixo do mapa ou reproduza o ano. O [passe mensal](examples/november-ticket.svg) salva as linhas ativas do mês em SVG ou PNG. Os nomes ficam ocultos por padrão. Sem seleção, o passe exibe o mês com mais commits. O link de compartilhamento continua mostrando o ano inteiro.
+
 Escolha um ano e importe de um a cinco arquivos de datas do Git. O navegador processa os arquivos localmente. Salve e reabra o JSON ou oculte os nomes antes de exportar o mapa.
 
 **Compartilhar mapa** gera um link sem usuário, nomes de repositórios ou linguagens. Quem tiver o link poderá ver o ano, a contagem mensal e o tema.

@@ -8,6 +8,8 @@ Indiquez un identifiant et une année pour afficher les cinq dépôts ayant le p
 
 ![Carte des contributions GitHub](examples/summer.svg)
 
+**Pass mensuel** · Sélectionnez un mois sous la carte ou lancez la lecture de l’année. Le [pass mensuel](examples/november-ticket.svg) exporte les lignes actives en SVG ou PNG. Les noms sont masqués par défaut. Sans sélection, le mois le plus actif est affiché. Le lien de partage conserve l’année entière.
+
 Choisissez une année et importez un à cinq fichiers de dates Git. Le navigateur traite les fichiers localement. Enregistrez et rouvrez le JSON ou masquez les noms avant l’exportation.
 
 **Partager la carte** crée un lien sans nom de compte, nom de dépôt ni langage. Toute personne disposant du lien peut voir l’année, les totaux mensuels et le thème.

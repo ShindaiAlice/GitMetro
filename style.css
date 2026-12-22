@@ -250,3 +250,54 @@ body[data-theme=summer] .dash{border-color:#61796a}
 #local-info button.close{color:#182737}
 #map [data-stop]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 @media(max-width:540px){.local-tools .toggle{margin:2px 0 0}.local-tools button{padding:7px 9px}}
+.journey{display:flex;align-items:center;gap:13px;padding:8px 12px;margin-top:15px;border-radius:13px;
+  background:#ffffffed;border:1px solid var(--rule);box-shadow:0 4px 14px #14201909}
+body[data-theme=summer] .journey{background:#f9fbf2f5}
+#map .month-focus:not([transform]){display:none}
+#map .in-month circle:first-of-type{stroke-width:4}
+#map [data-stop][aria-pressed=true] circle:first-of-type{stroke-width:5}
+#months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));flex:1;gap:4px}
+#months button{padding:3px;flex-direction:column;height:44px;font:650 12px Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;
+  display:grid;justify-items:center;grid-template-rows:18px 15px;gap:2px;color:var(--muted)}
+#months i{background:var(--accent);opacity:.72;border-radius:2px;width:16px;align-self:end}
+#months [aria-pressed=true]{background:var(--accent);color:white}
+#months [aria-pressed=true] i{background:white;opacity:1}
+#ride{flex:none;width:38px;height:38px;background:var(--ink);color:white;border-radius:50%}
+#ride:hover{background:var(--accent)}
+#ride .start{fill:currentColor}
+#ride .pause{stroke-width:4}
+#ride[aria-pressed=true] .start,#ride[aria-pressed=false] .pause{display:none}
+#ticket{flex:none;min-height:38px;background:white;color:var(--accent);border:1px solid var(--rule);font-weight:650;font-size:13px}
+#ticket:hover{border-color:var(--accent)}
+#ticket-info{padding:23px 25px;max-width:none;width:min(790px,94vw)}
+#ticket-info h1{margin:0;line-height:1.45;letter-spacing:0;font-size:22px}
+.ticket-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:17px 0}
+#ticket-month{padding:7px 11px;width:auto;height:40px;max-width:100%;font-size:14px;appearance:auto}
+.ticket-options .toggle{margin:0;gap:12px;font-size:14px}
+#ticket-preview{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #1420191a}
+#ticket-total{margin:12px 0 16px;text-align:center;line-height:1.45;font-variant-numeric:tabular-nums}
+#ticket-info .exports{max-width:440px;margin:auto;flex-wrap:wrap}
+#ticket-info .exports button{min-width:124px}
+@media(max-width:795px){
+  .journey{gap:7px;padding:8px}
+  #months{gap:1px}
+  #ticket{font-size:12px;gap:4px;padding:6px 8px}
+}
+@media(max-width:590px){
+  #months{order:-1;flex-basis:100%;grid-template-columns:repeat(12,minmax(0,1fr))}
+  #months button{padding-inline:0;font-size:11px}
+  #months i{width:11px}
+  .journey{flex-wrap:wrap;justify-content:space-between;gap:7px}
+  #ride{width:auto;border-radius:7px;gap:7px;font-size:12px}
+  #ride:after{content:attr(aria-label)}
+  #ticket-info{padding:16px}
+  .ticket-options{margin:12px 0}
+  #ticket-total{font-size:13px}
+  #ticket-preview{border-radius:7px}
+  #detail{width:100%;margin:0;min-height:18px;font-size:12px}
+}
+@media(max-width:350px){
+  #months{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #ticket,#ride{height:auto;white-space:normal;max-width:48%;min-height:38px}
+}
+@media(forced-colors:active){#months button[aria-pressed=true]{outline:2px solid Highlight}}

@@ -2,7 +2,7 @@
 
 Turn a year of GitHub or local Git commits into a subway map. Each line follows a repository. Each station marks an active month.
 
-[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [26s demo · 中文](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.2.0/GitMetro-zh.mp4)
+[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [38s demo · 中文](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.4.0/GitMetro-zh.mp4)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -11,6 +11,20 @@ Turn a year of GitHub or local Git commits into a subway map. Each line follows 
 ![Animated GitMetro map with five repositories and 44 active repository-months](examples/paper.svg)
 
 The browser opens on **Zhengzhou**. This theme pairs a real Xiaoqiao Station arrival with sunlit leaves. Keep the photo credits on exports and share adaptations under [CC BY-SA 4.0](CREDITS.md). To render it from the command line, use `node cli.mjs --demo 2025 summer summer.svg on`. The CLI and workflow still default to paper.
+
+## Replay the year and save a month pass
+
+Choose a month under the map, select a station, or press play to step through the year. Arrow keys move between months. Counts cover only the routes on this map.
+
+Open **Month pass** to save that month's active lines as an SVG or a 2240 × 1120 PNG with the current railway photograph. Without a selection, the pass opens on the busiest month. Names are hidden by default. To include names, turn off masking on the main map and in the pass preview. The main SVG, PNG and shared map links continue to cover the full year.
+
+[November sample pass](examples/november-ticket.svg) · [Explore the Git Weekcard example](https://shindaialice.github.io/GitMetro/?example=weekcard)
+
+```sh
+node cli.mjs --ticket examples/local.json 11 summer november.svg
+```
+
+The CLI accepts months 1–12, always hides names and creates a new file (default `ticket.svg`). With `playwright-core` and a local Chromium browser, run `node scripts/months.cjs` to exercise playback, keyboard navigation and all five ticket themes. Set `BROWSER_CHANNEL` to override the default browser.
 
 ## Share a map by link
 

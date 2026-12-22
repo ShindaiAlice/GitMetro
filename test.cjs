@@ -6,6 +6,68 @@ require('./art.js')
 require('./map.js')
 const {demo,validate,aggregate,search,graph}=MetroData
 const {render,themes}=GitMetro
+test('month totals and busiest month use only the displayed lines',()=>{
+  const year=GitMetro.byMonth(demo)
+  assert.equal(year.length,12)
+  assert.deepEqual(year[9],{index:9,label:'OCT',counts:[42,9,22,12,15],total:100,active:5})
+  assert.equal(year.reduce((n,p)=>n+p.total,0),781)
+  assert.equal(year.find(p=>p.total===Math.max(...year.map(m=>m.total))).index,9)
+  const sample=MetroData.readSnapshot(fs.readFileSync(__dirname+'/examples/local.json','utf8'))
+  assert.equal(GitMetro.byMonth(sample)[10].total,83)
+  const svg=GitMetro.ticket(MetroData.snapshot(sample,true),'summer',10)
+  assert.equal(svg,fs.readFileSync(__dirname+'/examples/november-ticket.svg','utf8'))
+})
+test('monthly tickets use real photos and include only active lines for the chosen month',()=>{
+  const masked=MetroData.snapshot(demo,true)
+  for(const theme of Object.keys(themes)){
+    const pass=GitMetro.ticket(masked,theme,0)
+    const photo=MetroArt[theme]
+    assert.ok(pass.includes(photo.src)&&pass.includes(photo.author))
+    assert.match(pass,/viewBox="0 0 1120 560"/)
+    assert.match(pass,/JAN 2025, 39 commits in 3 repositories/)
+    assert.match(pass,/project-04/)
+    assert.doesNotMatch(pass,/project-02|project-05|kairo|orbit-ui|<animateMotion|href="(?!data:image\/jpeg;base64,)|TypeScript/)
+    if(theme==='summer')assert.match(pass,/Windmemories .*Teame01 .*CC BY-SA 4.0/)
+    const visible=GitMetro.ticket(demo,theme,0)
+    assert.ok(visible.includes('@kairo')&&visible.includes('orbit-ui'))
+    assert.ok(!visible.includes('kairo/tide'))
+  }
+  for(const k of [-1,12,1.5,NaN,'1'])assert.throws(()=>GitMetro.ticket(demo,'paper',k),/month/)
+})
+test('tickets preserve month length, empty periods and long labels without invalid markup',()=>{
+  const sample={user:'local',year:2024,lines:[{repo:'sample/'+'<&'.repeat(27),counts:[1000000,...Array(11).fill(0)]}],partial:true}
+  const feb=GitMetro.ticket(sample,'night',1)
+  assert.match(feb,/29 FEB/)
+  assert.match(feb,/NO ACTIVE LINES/)
+  assert.match(feb,/PARTIAL/)
+  assert.doesNotMatch(feb,/sample\/|1,000,000/)
+  const jan=GitMetro.ticket(sample,'summer',0)
+  assert.match(jan,/&lt;&amp;/)
+  assert.match(jan,/1,000,000/)
+  assert.doesNotMatch(jan.replace(/data:image[^"]+/g,''),/NaN|undefined|<&/)
+})
+test('all eight locales include the month controls and guide',()=>{
+  require('./locales.js')
+  assert.deepEqual(Object.keys(MetroRide),Object.keys(MetroLanguages))
+  for(const pack of Object.values(MetroRide)){
+    for(const field of Object.keys(MetroRide.en))assert.ok(pack[field]?.trim())
+  }
+})
+test('offline ticket CLI anonymizes SVG, validates months and protects an existing file',t=>{
+  const {spawnSync}=require('node:child_process'),path=require('node:path')
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'metro-pass-'))
+  const input=path.join(dir,'private.json'),output=path.join(dir,'ticket.svg')
+  t.after(()=>{fs.rmSync(input,{force:true});fs.rmSync(output,{force:true});fs.rmdirSync(dir)})
+  fs.writeFileSync(input,JSON.stringify(MetroData.snapshot(demo)))
+  const generate=(...args)=>spawnSync(process.execPath,[path.resolve('cli.mjs'),'--ticket',input,...args],
+    {cwd:dir,encoding:'utf8',env:{...process.env,GITMETRO_TOKEN:'unused'}})
+  for(const invalid of ['0','13','1.1','001','Jan'])assert.equal(generate(invalid).status,1)
+  const result=generate('10','summer')
+  assert.equal(result.status,0,result.stderr)
+  assert.doesNotMatch(result.stdout,/kairo|private|orbit-ui/)
+  assert.equal(generate('02').status,1)
+  assert.equal(fs.readFileSync(output,'utf8'),GitMetro.ticket(MetroData.snapshot(demo,true),'summer',9))
+})
 
 test('input validation rejects search operators and invalid years',()=>{
   validate('valid-123',2020)

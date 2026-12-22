@@ -2,7 +2,7 @@
 
 把一年的 GitHub 公开提交或本地 Git 记录画成地铁线路图。每条线代表一个仓库，每个站点代表该仓库有提交的一个月。
 
-[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [26 秒中文演示](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.2.0/GitMetro-zh.mp4)
+[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [38 秒中文演示](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.4.0/GitMetro-zh.mp4)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -11,6 +11,20 @@
 ![盛夏郑州主题演示](examples/summer.svg)
 
 网页默认显示“盛夏郑州”。这套主题使用小乔站列车实拍和独立的林叶照片，导出图采用 [CC BY-SA 4.0](CREDITS.md)，请保留署名并以相同许可分享改编版本。命令行和工作流保留原默认主题。
+
+## 逐月回放和月票
+
+点地图下方的月份查看当月总数，或点播放键从当前位置逐月回放。点站点会选中它所在的月份，方向键可以在月份间切换。月度统计只包括地图上展示的线路。
+
+点 **月票**，保存一张带铁路实拍的 SVG 或 2240 × 1120 PNG。未选择月份时，先展示全年提交最多的月份。月票默认隐藏名称。要显示名称，先取消主界面的「隐藏名称」，再在月票预览中取消隐藏。月票只列当月活跃线路。原来的 SVG、PNG 和分享链接仍然是完整年度地图。
+
+[查看 11 月示例月票](examples/november-ticket.svg) · [试用 Git Weekcard 年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard)
+
+```sh
+node cli.mjs --ticket examples/local.json 11 summer november.svg
+```
+
+命令行使用 1 到 12 表示月份，始终隐藏名称，默认写到 `ticket.svg`。请选择一个尚不存在的文件。用 `node --test test.cjs` 检查生成结果。已装 `playwright-core` 和 Edge 或 Chrome 时还可运行 `node scripts/months.cjs`。
 
 ## 分享地图链接
 

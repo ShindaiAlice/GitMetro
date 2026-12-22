@@ -13,6 +13,7 @@ function visibleData(){
   return $('mask').checked?{...MetroData.snapshot(data,true),source:data.source}:data
 }
 let busy=false, selected=null
+let rideWords,periods=[],currentMonth=null,rideTimer=null,ticketSVG=''
 const cache=new Map()
 const tr=(cn,english)=>en?english:cn
 const errors={
@@ -38,27 +39,130 @@ function message(){
 }
 function detail(){
   if(!selected){
-    $('detail').textContent=words?.detail??tr('点击站点查看提交数','Select a station for details')
+    $('detail').textContent=currentMonth===null?(words?.detail??tr('点击站点查看提交数','Select a station for details')):
+      monthSummary(currentMonth)
     return
   }
   const [i,j]=selected.split('-').map(Number)
   const l=visibleData().lines[i]
   $('detail').textContent=l.repo+'  ·  '+new Intl.DateTimeFormat(locale,{month:'long'}).format(new Date(2025,j,1))+'  ·  '+l.counts[j]+(words?' '+words.commits:tr(' 次提交',' commits'))
 }
+function monthName(index){
+  return new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'}).format(new Date(data.year,index,1))
+}
+function monthSummary(index){
+  const {total,active}=periods[index]
+  const unit=words?.commits??tr('次提交',total===1?'commit':'commits')
+  return monthName(index)+'  ·  '+total.toLocaleString(locale)+' '+unit+'  ·  '+rideWords.lines+' '+active
+}
+function rideState(){
+  const running=rideTimer!==null
+  const label=running?rideWords.pause:rideWords.play
+  $('ride').setAttribute('aria-pressed',String(running))
+  $('ride').setAttribute('aria-label',label)
+  $('ride').title=label
+}
+function pauseRide(){
+  clearInterval(rideTimer)
+  rideTimer=null
+  rideState()
+}
+function clearMonth(){
+  pauseRide()
+  selected=null
+  currentMonth=null
+  if($('ticket-info').open)$('ticket-info').close()
+}
+function focusMonth(index,stop=null,follow=true){
+  currentMonth=index
+  selected=stop
+  for(const [j,button] of Array.from($('months').children).entries()){
+    button.setAttribute('aria-pressed',String(j===index))
+  }
+  const map=$('map'),svg=map.querySelector('svg')
+  const highlight=svg.querySelector('.month-focus')
+  if(index===null)highlight.removeAttribute('transform')
+  else highlight.setAttribute('transform','translate('+(87+index*86)+' 0)')
+  for(const station of map.querySelectorAll('[data-stop]')){
+    const active=index!==null&&Number(station.dataset.stop.split('-')[1])===index
+    station.classList.toggle('in-month',active)
+    station.setAttribute('aria-pressed',String(station.dataset.stop===stop))
+  }
+  if(follow&&index!==null&&map.scrollWidth>map.clientWidth){
+    map.scrollLeft=svg.getBoundingClientRect().width*(87+index*86)/1120-map.clientWidth/2
+  }
+  detail()
+}
+function monthControls(){
+  periods=GitMetro.byMonth(data)
+  const peak=Math.max(1,...periods.map(p=>p.total))
+  $('months').setAttribute('aria-label',rideWords.months)
+  $('months').replaceChildren(...periods.map(({index,total})=>{
+    const b=document.createElement('button'),bar=document.createElement('i')
+    b.title=monthSummary(index)
+    b.setAttribute('aria-label',String(index+1).padStart(2,'0')+' · '+b.title)
+    b.append(String(index+1).padStart(2,'0'),bar)
+    bar.style.height=(total?3+Math.round(12*total/peak):1)+'px'
+    b.onclick=()=>{pauseRide();focusMonth(currentMonth===index?null:index)}
+    return b
+  }))
+  // The highlight belongs to the live map only. SVG/PNG and shared links
+  // remain yearly exports, independent of the current playback position.
+  const svg=$('map').querySelector('svg')
+  const guide=document.createElementNS(svg.namespaceURI,'rect')
+  for(const [key,value] of Object.entries({x:-30,y:232,width:60,height:317,rx:13,
+      class:'month-focus',fill:GitMetro.themes[theme][1],stroke:GitMetro.themes[theme][1],
+      'fill-opacity':.075,'stroke-opacity':.48,'stroke-width':2,'stroke-dasharray':'5 5','pointer-events':'none'})){
+    guide.setAttribute(key,value)
+  }
+  svg.append(guide)
+  rideState()
+  focusMonth(currentMonth,selected,false)
+}
+$('ride').onclick=()=>{
+  if(rideTimer!==null){pauseRide();return}
+  focusMonth(currentMonth===null||currentMonth===11?0:currentMonth+1)
+  if(currentMonth===11)return
+  rideTimer=setInterval(()=>{
+    if(document.hidden||document.querySelector('dialog[open]')){pauseRide();return}
+    focusMonth(currentMonth+1)
+    if(currentMonth===11)pauseRide()
+  },1600)
+  rideState()
+}
+$('months').onkeydown=e=>{
+  const i=Array.from($('months').children).indexOf(e.target)
+  const next={ArrowLeft:(i+11)%12,ArrowRight:(i+1)%12,Home:0,End:11}[e.key]
+  if(i<0||next===undefined)return
+  e.preventDefault();pauseRide()
+  $('months').children[next].focus()
+  focusMonth(next)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRide()})
+function chooseStop(stop){
+  pauseRide()
+  focusMonth(Number(stop.split('-')[1]),stop,false)
+}
 function paint(){
   document.body.dataset.theme=theme
   $('demo').setAttribute('aria-pressed',!!data.demo)
   $('map').innerHTML=GitMetro.render(visibleData(),theme,$('motion').checked)
+  // A downloaded image has no controls. The interactive view contains
+  // buttons for its stops and should expose them to screen readers.
+  $('map').querySelector('svg').setAttribute('role','group')
   $('map').querySelectorAll('[data-stop]').forEach(el=>{
     el.setAttribute('tabindex','0')
     el.setAttribute('role','button')
     el.setAttribute('aria-label',el.querySelector('title').textContent)
   })
   for(const btn of $('themes').children) btn.setAttribute('aria-pressed',btn.value===theme)
-  detail()
+  monthControls()
 }
 function translate(){
   local=MetroLocal[locale]
+  rideWords=MetroRide[locale]
+  document.querySelectorAll('[data-ride]').forEach(el=>el.textContent=rideWords[el.dataset.ride])
+  $('ticket-month').setAttribute('aria-label',rideWords.months)
   document.querySelectorAll('[data-local]').forEach(el=>el.textContent=local[el.dataset.local])
   en=locale!=='zh-CN'
   const pack=MetroTranslations[locale]
@@ -126,18 +230,17 @@ $('lang').onchange=()=>{
 $('motion').onchange=paint
 $('map').onclick=e=>{
   const el=e.target.closest('[data-stop]')
-  if(el){selected=el.dataset.stop;detail()}
+  if(el)chooseStop(el.dataset.stop)
 }
 $('map').onkeydown=e=>{
   if(e.target.dataset.stop && ['Enter',' '].includes(e.key)){
     e.preventDefault()
-    selected=e.target.dataset.stop
-    detail()
+    chooseStop(e.target.dataset.stop)
   }
 }
 $('demo').onclick=()=>{
   data=MetroData.demo
-  selected=null
+  clearMonth()
   $('user').value=''
   $('year').value=now
   message()
@@ -150,10 +253,10 @@ $('form').onsubmit=async e=>{
   const name=$('user').value.trim().replace(/^@/,'')
   const year=Number($('year').value)
   const key=name.toLowerCase()+'/'+year
-  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data'),$('share')]
+  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data'),$('share'),$('ticket')]
   controls.forEach(c=>c.disabled=true)
   try{
-    if(!cache.has(key) && location.hostname==='127.0.0.1' && location.search==='?local=1'){
+    if(!cache.has(key) && location.hostname==='127.0.0.1' && new URLSearchParams(location.search).get('local')==='1'){
       status(words?.loading??tr('正在查询 GitHub…','Searching GitHub…'))
       MetroData.validate(name,year)
       const response=await fetch('/stats?'+new URLSearchParams({user:name,year}))
@@ -165,7 +268,7 @@ $('form').onsubmit=async e=>{
       status(words?.loading??tr('正在查询 GitHub，第 '+page+' 页…','Searching GitHub, page '+page+'…'))
     }))
     data=cache.get(key)
-    selected=null
+    clearMonth()
     busy=false
     paint()
     message()
@@ -189,7 +292,7 @@ $('local-files').onchange=async event=>{
   busy=true
   $('pick').disabled=true
   $('local-info').close()
-  const controls=[...$('form').elements,$('demo'),$('open-data'),$('share')]
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('share'),$('ticket')]
   controls.forEach(c=>c.disabled=true)
   try{
     if(files.length>5 || files.some(f=>f.size>2*1024*1024))throw Error('snapshot')
@@ -203,7 +306,7 @@ $('local-files').onchange=async event=>{
     }))
     const next=json?MetroData.readSnapshot(texts[0]):MetroData.fromLogs(texts,Number($('year').value))
     data=next
-    selected=null
+    clearMonth()
     $('user').value=''
     $('year').value=next.year
     busy=false
@@ -275,17 +378,15 @@ $('copy-link').onclick=async()=>{
     $('copy-status').textContent=local.manual
   }
 }
-$('png').onclick=async()=>{
-  const url=svgURL(false)
-  const name=downloadName()
+async function savePNG(url,name,height){
   try{
     const img=new Image()
     img.src=url
     await img.decode()
     const canvas=document.createElement('canvas')
     canvas.width=2240
-    canvas.height=1320
-    canvas.getContext('2d').drawImage(img,0,0,2240,1320)
+    canvas.height=height
+    canvas.getContext('2d').drawImage(img,0,0,2240,height)
     const blob=await new Promise(resolve=>canvas.toBlob(resolve))
     if(!blob)throw Error('png')
     save(URL.createObjectURL(blob),'png',name)
@@ -293,15 +394,57 @@ $('png').onclick=async()=>{
     status(local.pngError,true)
   }finally{URL.revokeObjectURL(url)}
 }
+$('png').onclick=()=>savePNG(svgURL(false),downloadName(),1320)
+function ticketURL(){
+  return URL.createObjectURL(new Blob([ticketSVG],{type:'image/svg+xml;charset=utf-8'}))
+}
+function ticketName(){
+  const j=Number($('ticket-month').value)
+  return 'gitmetro-'+data.year+'-'+String(j+1).padStart(2,'0')+'-'+theme+'-pass'
+}
+function ticketPreview(){
+  const i=Number($('ticket-month').value)
+  const d=MetroData.snapshot(data,$('mask').checked||$('ticket-mask').checked)
+  const img=$('ticket-preview')
+  if(img.hasAttribute('src'))URL.revokeObjectURL(img.src)
+  ticketSVG=GitMetro.ticket(d,theme,i)
+  img.src=ticketURL()
+  const totals=periods[i].counts
+  img.alt=d.lines.map((line,j)=>totals[j]?line.repo+' · '+totals[j].toLocaleString(locale):'').filter(Boolean).join(', ')||monthSummary(i)
+  $('ticket-total').textContent=monthSummary(i)
+  focusMonth(i)
+}
+$('ticket').onclick=()=>{
+  pauseRide()
+  const peak=periods.reduce((a,b)=>b.total>a.total?b:a).index
+  $('ticket-month').replaceChildren(...periods.map(({index})=>new Option(monthName(index),index)))
+  $('ticket-month').value=currentMonth??peak
+  $('ticket-mask').checked=true
+  $('ticket-mask').disabled=$('mask').checked
+  ticketPreview()
+  $('ticket-info').showModal()
+}
+$('ticket-info').onclose=()=>{
+  const img=$('ticket-preview')
+  if($('ticket-info').open)return
+  if(img.hasAttribute('src'))URL.revokeObjectURL(img.src)
+  img.removeAttribute('src')
+  img.alt=''
+  ticketSVG=''
+}
+$('ticket-month').onchange=ticketPreview
+$('ticket-mask').onchange=ticketPreview
+$('ticket-svg').onclick=()=>save(ticketURL(),'svg',ticketName())
+$('ticket-png').onclick=()=>savePNG(ticketURL(),ticketName(),1120)
 async function weekcardExample(){
   busy=true
-  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json'),$('share')]
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json'),$('share'),$('ticket')]
   controls.forEach(c=>c.disabled=true)
   try{
     const response=await fetch('examples/local.json',{signal:AbortSignal.timeout(8000)})
     if(!response.ok)throw Error('snapshot')
     data=MetroData.readSnapshot(await response.text())
-    selected=null
+    clearMonth()
     $('year').value=data.year
     busy=false
     paint()
@@ -327,7 +470,7 @@ function applyPendingLink(){
     $('mask').checked=true
     $('year').value=data.year
     $('user').value=''
-    selected=null
+    clearMonth()
     paint()
     message()
   }catch{

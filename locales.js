@@ -8,6 +8,24 @@ globalThis.MetroLanguages = {
   "de": "Deutsch",
   "pt-BR": "Português (Brasil)"
 }
+globalThis.MetroRide = {
+  en:{play:'Play months',pause:'Pause',months:'Monthly activity',ticket:'Month pass',lines:'Active lines',
+    guide:'Select a month or play the year. Open a month pass to save the active lines as a PNG or SVG. Passes hide names by default. With no month selected, the pass opens on the busiest month.'},
+  'zh-CN':{play:'逐月回放',pause:'暂停回放',months:'逐月提交量',ticket:'月票',lines:'活跃线路',
+    guide:'选择月份或播放全年。点「月票」可将当月活跃线路保存为 PNG 或 SVG，默认隐藏名称。未选月份时，月票默认展示提交最多的一个月。'},
+  ja:{play:'月別に再生',pause:'一時停止',months:'月別のコミット',ticket:'月間パス',lines:'運行路線',
+    guide:'月を選ぶか、1 年間を再生できます。月間パスではその月の路線を PNG や SVG で保存できます。初期設定では名前は非表示です。月を選んでいない場合はコミットが最も多い月を開きます。'},
+  ko:{play:'월별 재생',pause:'일시 정지',months:'월별 커밋',ticket:'월간 승차권',lines:'활성 노선',
+    guide:'월을 선택하거나 한 해를 재생하세요. 월간 승차권에서 그 달의 활성 노선을 PNG 또는 SVG로 저장할 수 있습니다. 기본적으로 이름은 숨겨지며, 월을 선택하지 않으면 커밋이 가장 많은 달이 열립니다.'},
+  es:{play:'Reproducir meses',pause:'Pausar',months:'Actividad mensual',ticket:'Pase mensual',lines:'Líneas activas',
+    guide:'Elige un mes o reproduce el año. El pase mensual guarda las líneas activas en PNG o SVG y oculta los nombres de forma predeterminada. Si no eliges un mes, se abre el de mayor actividad.'},
+  fr:{play:'Lire les mois',pause:'Pause',months:'Activité mensuelle',ticket:'Pass mensuel',lines:'Lignes actives',
+    guide:'Choisissez un mois ou lancez la lecture de l’année. Le pass mensuel enregistre les lignes actives au format PNG ou SVG. Les noms sont masqués par défaut. Sans sélection, le mois le plus actif est affiché.'},
+  de:{play:'Monate abspielen',pause:'Pause',months:'Aktivität pro Monat',ticket:'Monatskarte',lines:'Aktive Linien',
+    guide:'Wähle einen Monat oder spiele das Jahr ab. Die Monatskarte zeigt die aktiven Linien als PNG oder SVG. Namen sind standardmäßig ausgeblendet. Ohne Auswahl öffnet sich der Monat mit den meisten Commits.'},
+  'pt-BR':{play:'Reproduzir meses',pause:'Pausar',months:'Atividade por mês',ticket:'Passe mensal',lines:'Linhas ativas',
+    guide:'Selecione um mês ou reproduza o ano. O passe mensal salva as linhas ativas em PNG ou SVG e oculta nomes por padrão. Sem seleção, o passe abre no mês com mais commits.'}
+}
 globalThis.MetroTranslations = {
   "ja": {
     "words": {

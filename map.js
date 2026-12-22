@@ -37,7 +37,17 @@
     }
     return d
   }
-  function render(data,theme='paper',animate=true) {
+  function byMonth(data){
+    return month.map((label,index)=>{
+      const counts=data.lines.map(line=>line.counts[index])
+      return {index,label,counts,total:sum(counts),active:counts.filter(Boolean).length}
+    })
+  }
+  function ticket(data,theme,index){
+    if(!Number.isInteger(index)||index<0||index>=month.length)throw Error('Invalid month')
+    return render(data,theme,false,byMonth(data)[index])
+  }
+  function render(data,theme='paper',animate=true,period=null) {
     const {lines,user,year} = data
     const [bg,ink,sub,grid,river,park,card,palette] = themes[theme]
     // Mirror the schematic according to the busiest half of the year.
@@ -130,7 +140,10 @@
     ${t(974,38,tag,14,700,'#fff','start','letter-spacing="1.7" xml:space="preserve"')}
 
 `
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc(user)} GitMetro ${year}, ${total} commits in ${lines.length} repositories">
+    const height=period?560:660
+    const title=period?`${user} GitMetro ${period.label} ${year}, ${period.total} commits in ${period.active} repositories`:
+      `${user} GitMetro ${year}, ${total} commits in ${lines.length} repositories`
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="${height}" viewBox="0 0 1120 ${height}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc(title)}">
     <defs>
       <pattern id="city" width="252" height="168" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
         <path d="M-1 0H253V168H-1Z M32 0V84M72 0V168 M118 0V84 M154 0V168 M206 0V168 M0 42H154M154 53H252 M0 124H154 M154 138H252 M46 84V168M109 124V168" fill="none" stroke="${grid}" stroke-width="1"/>
@@ -139,7 +152,7 @@
       <pattern id="grove" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14L14 0" stroke="${sub}" stroke-width="1.2" opacity=".1"/></pattern>
       <clipPath id="town"><rect y="228" width="1120" height="326"/></clipPath>
     </defs>
-    <rect width="1120" height="660" fill="${card}"/>
+    <rect width="1120" height="${height}" fill="${card}"/>
     <desc>${esc(photo.name)} · ${esc(photo.author)} · ${photo.license} · ${esc(photo.url)}</desc>
 ${header}
     <g transform="translate(40 32)" fill="${accent}">
@@ -148,6 +161,53 @@ ${header}
       <path d="M14 5H26V10H14Z M15 12H18V14H15Z M22 12H25V14H22Z" fill="${card}"/>
     </g>`
     svg+=t(90,49,'GITMETRO',17,700,summer?accent:fg,'start','letter-spacing="2"')
+    const credits=(y)=>t(560,y,'Photos · Windmemories (commons.wikimedia.org/?curid=143243977) + Teame01 (commons.wikimedia.org/?curid=169970832)  /  Crop & tint  ·  CC BY-SA 4.0  ·  creativecommons.org/licenses/by-sa/4.0/',11,400,sub,'middle')
+    if(period){
+      // The ticket carries only this month's active lines. No yearly
+      // counts, hidden names or data from a different month are embedded.
+      const labels='letter-spacing="1.7"'
+      const state=[data.demo?'DEMO':'',data.partial?'PARTIAL':''].filter(Boolean).join(' / ')
+      svg+=t(227,49,'/  MONTHLY PASS'+(state?'  /  '+state:''),13,700,sub,'start','letter-spacing="1.1" xml:space="preserve"')
+      svg+=t(36,137,period.label+' '+year,74,700,fg,'start','letter-spacing="-2"')
+      const last=new Date(Date.UTC(year,period.index+1,0)).getUTCDate()
+      const caption=user==='local'?'01 '+period.label+'  —  '+last+' '+period.label:name
+      svg+=t(41,190,caption,26,700,summer?accent:fg,'start',fitText(caption,26,450))
+      svg+=`<rect y="228" width="1120" height="302" fill="${bg}"/>
+        <rect x="814" y="228" width="306" height="302" fill="${card}"/>
+        <path d="M814 230V530" fill="none" stroke="${sub}" opacity=".54" stroke-width="2" stroke-dasharray="6 7"/>
+        <path d="M0 228H1120 M0 530H1120" fill="none" stroke="${sub}" opacity=".3"/>`
+      svg+=t(42,266,'LINE  /  REPOSITORY',14,700,sub,'start',labels)
+      svg+=t(768,266,'COMMITS',14,700,sub,'end',labels)
+      const peak=Math.max(...period.counts)
+      let order=0
+      for(const [i,n] of period.counts.entries()){
+        if(!n)continue
+        const line=lines[i],repo=line.repo.split('/').pop()
+        const short=repo.length>25?repo.slice(0,24)+'…':repo
+        const y=399+(order++-(period.active-1)/2)*Math.min(65,222/period.active)
+        const end=387+Math.round(243*n/peak),color=colors[i]
+        svg+=`<g><title>${esc(line.repo)} · ${n} commits</title>`
+        svg+=badge(58,y,i,15)+t(90,y+7,short,20,700,ink,'start',fitText(short,20,255))
+        svg+=`<path d="M375 ${y}H630" stroke="${sub}" opacity=".33" stroke-width="3" stroke-dasharray="4 6"/>
+          <path d="M375 ${y}H${end}" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`
+        svg+=circle(end,y,9,card,color,4)+t(768,y+8,n.toLocaleString('en-US'),23,700,ink,'end')+'</g>'
+      }
+      if(!period.active){
+        svg+=`<path d="M48 390H766" stroke="${sub}" stroke-width="4" stroke-dasharray="7 8"/>`
+        svg+=circle(48,390,9,card,sub,3)+circle(766,390,9,card,sub,3)
+        svg+=`<rect x="279" y="365" width="256" height="50" rx="25" fill="${card}" stroke="${sub}"/>`
+        svg+=t(407,396,'NO ACTIVE LINES',16,700,sub,'middle',labels)
+      }
+      svg+=t(967,281,'TOTAL COMMITS',15,700,sub,'middle',labels)
+      const count=period.total.toLocaleString('en-US')
+      svg+=t(967,368,count,Math.min(86,Math.floor(380/count.length)),700,summer?accent:fg,'middle')
+      svg+=t(967,409,period.active+(period.active===1?' ACTIVE LINE':' ACTIVE LINES'),16,700,ink,'middle',labels)
+      svg+=`<path d="M863 452H1072" stroke="${sub}" stroke-width="2"/>`
+      for(let j=0;j<12;j++)svg+=circle(863+j*19,452,j===period.index?7:3.5,j===period.index?ink:card,sub,1.6)
+      svg+=t(967,494,'MONTH  '+String(period.index+1).padStart(2,'0')+'  /  12',15,700,sub,'middle',labels)
+      svg+=summer?credits(550):t(560,550,'Photo · '+photo.author+'  /  '+photo.license+'  ·  Wikimedia Commons',13,400,sub,'middle')
+      return svg+'</svg>'
+    }
     svg+=t(227,49,'/   '+year+stamp,15,700,sub,'start','letter-spacing="1.5" xml:space="preserve"')
     const size=Math.min(67,Math.floor(825/(name.length+1)))
     const fit=name.length>6?'textLength="'+Math.min(480,Math.floor(name.length*size*.56))+'" lengthAdjust="spacingAndGlyphs"':''
@@ -223,9 +283,9 @@ ${header}
     })
     if(summer){
       svg+='</g>'
-      svg+=t(560,649,'Photos · Windmemories (commons.wikimedia.org/?curid=143243977) + Teame01 (commons.wikimedia.org/?curid=169970832)  /  Crop & tint  ·  CC BY-SA 4.0  ·  creativecommons.org/licenses/by-sa/4.0/',11,400,sub,'middle')
+      svg+=credits(649)
     }
     return svg+'</svg>'
   }
-  root.GitMetro={render,themes,month}
+  root.GitMetro={render,themes,month,byMonth,ticket}
 })(globalThis)
