@@ -6,6 +6,62 @@ require('./art.js')
 require('./map.js')
 const {demo,validate,aggregate,search,graph}=MetroData
 const {render,themes}=GitMetro
+test('portrait posters retain the stations and the twelve displayed totals across all themes',()=>{
+  const masked=MetroData.snapshot(demo,true)
+  const year=GitMetro.yearStats(masked)
+  assert.equal(year.total,781)
+  assert.equal(year.months,12)
+  assert.equal(year.peak.index,9)
+  assert.deepEqual(year.routes.map(r=>r.total),[283,178,137,112,71])
+  for(const key of Object.keys(themes)){
+    const svg=GitMetro.poster(masked,key)
+    assert.match(svg,/width="1080" height="1440"/)
+    assert.ok(svg.includes(MetroArt[key].src)&&svg.includes(MetroArt[key].author))
+    assert.doesNotMatch(svg,/kairo|orbit-ui|sprout|TypeScript|<animateMotion|href="(?!data:image\/jpeg;base64,)/)
+    assert.match(svg,/project-05/)
+    assert.deepEqual(svg.match(/data-stop="[\d-]+"/g),render(masked,key,false).match(/data-stop="[\d-]+"/g))
+    const counts=attr=>[...svg.matchAll(new RegExp('data-'+attr+'="\\d+" data-count="(\\d+)"','g'))].map(m=>Number(m[1]))
+    assert.deepEqual(counts('month'),year.periods.map(p=>p.total))
+    assert.deepEqual(counts('route'),year.routes.map(r=>r.total))
+    if(key==='summer')assert.ok(svg.includes(MetroArt.summer.foliage.src)&&svg.includes('Teame01')&&svg.includes('CC BY-SA 4.0'))
+    const unmasked=GitMetro.poster(demo,key)
+    assert.ok(unmasked.includes('@kairo')&&unmasked.includes('kairo/orbit-ui'))
+  }
+  const local=MetroData.readSnapshot(fs.readFileSync(__dirname+'/examples/local.json','utf8'))
+  assert.equal(GitMetro.poster(MetroData.snapshot(local,true),'summer'),fs.readFileSync(__dirname+'/examples/year-poster.svg','utf8'))
+})
+test('posters break ties by first month and preserve line numbers, flags and non-BMP characters',()=>{
+  const snap=MetroData.snapshot({...demo,partial:true,lines:[
+    {repo:'one/quiet',counts:[1,1,...Array(10).fill(0)]},
+    {repo:'two/'+'𠮷'.repeat(27),counts:[1000000,1000000,...Array(10).fill(0)]}
+  ]})
+  const year=GitMetro.yearStats(snap)
+  assert.equal(year.peak.index,0)
+  assert.equal(year.months,2)
+  assert.deepEqual(year.routes.map(r=>r.i),[1,0])
+  const svg=GitMetro.poster(snap,'mono')
+  assert.ok(svg.includes('DEMO  /  PARTIAL')&&svg.includes('2,000,002'))
+  assert.ok(svg.indexOf('data-route="2"')<svg.indexOf('data-route="1"'))
+  assert.ok(svg.isWellFormed())
+  assert.doesNotMatch(svg.replace(/data:image[^"]+/g,''),/NaN|undefined|Infinity/)
+})
+test('poster CLI uses only a masked local snapshot and never overwrites a file',t=>{
+  const {spawnSync}=require('node:child_process'),path=require('node:path')
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'metro-poster-'))
+  const input=path.join(dir,'private.json'),output=path.join(dir,'poster.svg')
+  t.after(()=>{fs.rmSync(input,{force:true});fs.rmSync(output,{force:true});fs.rmdirSync(dir)})
+  fs.writeFileSync(input,JSON.stringify(MetroData.snapshot(demo)))
+  const generate=(...args)=>spawnSync(process.execPath,[path.resolve('cli.mjs'),'--poster',input,...args],
+    {cwd:dir,encoding:'utf8',env:{...process.env,GITMETRO_TOKEN:'unused'}})
+  assert.equal(generate('summer','poster.svg','on').status,1)
+  assert.equal(generate('paper','photo.png').status,1)
+  assert.equal(generate('invalid').status,1)
+  const first=generate('night')
+  assert.equal(first.status,0,first.stderr)
+  assert.doesNotMatch(first.stdout,/kairo|private|orbit-ui/)
+  assert.equal(generate('summer').status,1)
+  assert.equal(fs.readFileSync(output,'utf8'),GitMetro.poster(MetroData.snapshot(demo,true),'night'))
+})
 test('month totals and busiest month use only the displayed lines',()=>{
   const year=GitMetro.byMonth(demo)
   assert.equal(year.length,12)

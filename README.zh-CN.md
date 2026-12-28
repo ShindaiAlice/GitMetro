@@ -2,7 +2,7 @@
 
 把一年的 GitHub 公开提交或本地 Git 记录画成地铁线路图。每条线代表一个仓库，每个站点代表该仓库有提交的一个月。
 
-[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [38 秒中文演示](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.4.0/GitMetro-zh.mp4)
+[在线画图](https://shindaialice.github.io/GitMetro/) · [打开本地年度样例](https://shindaialice.github.io/GitMetro/?example=weekcard) · [下载离线版 ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [49 秒中文演示](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.5.0/GitMetro-zh.mp4)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -11,6 +11,22 @@
 ![盛夏郑州主题演示](examples/summer.svg)
 
 网页默认显示“盛夏郑州”。这套主题使用小乔站列车实拍和独立的林叶照片，导出图采用 [CC BY-SA 4.0](CREDITS.md)，请保留署名并以相同许可分享改编版本。命令行和工作流保留原默认主题。
+
+## 把这一年做成竖版海报
+
+[试用年度海报](https://shindaialice.github.io/GitMetro/?example=poster) · [查看 Git Weekcard 样例](examples/year-poster.svg) · [下载高清 PNG](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-poster.png)
+
+选好铁路主题后，点月份旁的 **年度海报**。最上方是全年提交数、活跃月份与提交最多的月份。中间沿用地图上的站点和换乘，每列下方是当月合计。底部按提交总数排序，保留原线路编号。统计只覆盖图上最多五条线路，最高月份并列时标出最早的一个。
+
+每次打开海报都会默认隐藏账号、仓库名和语言信息。若需署名，先在主图关闭「隐藏名称」，再在预览中关闭一次。分享前请留意每月计数仍然可见。动画开关和当前选中的月份不会改变海报内容。
+
+```sh
+node cli.mjs --poster examples/local.json summer poster.svg
+```
+
+浏览器可导出 1080 × 1440 SVG 和 2160 × 2880 PNG。命令行只读取本地快照，默认保存为 `poster.svg`，固定隐藏名称并拒绝覆盖已有文件。上面这组 Git Weekcard 示例数据全年共 467 次提交，其中 11 月占 83 次，与对应月票相同。
+
+<a href="https://shindaialice.github.io/GitMetro/?example=poster"><img src="examples/year-poster.svg" width="432" alt="郑州小乔站铁路实拍，4 条线路的 12 个月提交量和年度合计"></a>
 
 ## 逐月回放和月票
 

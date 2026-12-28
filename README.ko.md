@@ -8,6 +8,8 @@
 
 ![GitHub 기여 지도](examples/summer.svg)
 
+**[연간 포스터](https://shindaialice.github.io/GitMetro/?example=poster)** · 표시된 노선과 월별 합계, 커밋이 가장 많은 달을 세로형 SVG 또는 PNG로 저장합니다. 이름은 기본적으로 숨겨집니다. [SVG](examples/year-poster.svg) · `node cli.mjs --poster examples/local.json summer poster.svg`
+
 **월간 승차권** · 지도 아래에서 월을 선택하거나 한 해를 재생하세요. [월간 승차권](examples/november-ticket.svg)으로 해당 월의 활성 노선을 SVG 또는 PNG로 저장할 수 있습니다. 이름은 기본적으로 숨겨집니다. 선택한 월이 없으면 커밋이 가장 많은 달이 열립니다. 공유 링크에는 연간 지도가 담깁니다.
 
 연도를 선택하고 Git 날짜 파일을 1~5개 불러오세요. 파일은 브라우저 안에서 처리됩니다. JSON을 저장하거나 다시 열 수 있고, 이름을 숨긴 지도를 내보낼 수도 있습니다.

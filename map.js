@@ -47,7 +47,20 @@
     if(!Number.isInteger(index)||index<0||index>=month.length)throw Error('Invalid month')
     return render(data,theme,false,byMonth(data)[index])
   }
-  function render(data,theme='paper',animate=true,period=null) {
+  function yearStats(data){
+    const periods=byMonth(data)
+    return {
+      periods,
+      total:sum(periods.map(p=>p.total)),
+      months:periods.filter(p=>p.active).length,
+      peak:periods.reduce((best,p)=>p.total>best.total?p:best),
+      routes:data.lines.map((line,i)=>({line,i,total:sum(line.counts)})).sort((a,b)=>b.total-a.total)
+    }
+  }
+  function poster(data,theme='paper'){
+    return render(data,theme,false,null,true)
+  }
+  function render(data,theme='paper',animate=true,period=null,portrait=false) {
     const {lines,user,year} = data
     const [bg,ink,sub,grid,river,park,card,palette] = themes[theme]
     // Mirror the schematic according to the busiest half of the year.
@@ -94,7 +107,7 @@
     const seam=theme==='sakura'?566:634
     const accent=({summer:'#ffdb55',paper:'#d83525',night:'#ffb446',sakura:'#cf3956',mono:ink})[theme]
     const tag=photo.place+'  /  '+(theme==='paper'?'CH':'JP')
-    const header=summer?`
+    const header=portrait?'':summer?`
     <desc>${esc(photo.foliage.name)} · ${photo.foliage.author} · ${photo.foliage.url} · Cropped, tinted and combined. Visual: https://creativecommons.org/licenses/by-sa/4.0/</desc>
     <defs>
       <clipPath id="strip"><rect width="1120" height="228"/></clipPath>
@@ -140,10 +153,10 @@
     ${t(974,38,tag,14,700,'#fff','start','letter-spacing="1.7" xml:space="preserve"')}
 
 `
-    const height=period?560:660
+    const width=portrait?1080:1120,height=portrait?1440:period?560:660
     const title=period?`${user} GitMetro ${period.label} ${year}, ${period.total} commits in ${period.active} repositories`:
       `${user} GitMetro ${year}, ${total} commits in ${lines.length} repositories`
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="${height}" viewBox="0 0 1120 ${height}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc(title)}">
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc(title)}">
     <defs>
       <pattern id="city" width="252" height="168" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
         <path d="M-1 0H253V168H-1Z M32 0V84M72 0V168 M118 0V84 M154 0V168 M206 0V168 M0 42H154M154 53H252 M0 124H154 M154 138H252 M46 84V168M109 124V168" fill="none" stroke="${grid}" stroke-width="1"/>
@@ -152,9 +165,11 @@
       <pattern id="grove" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14L14 0" stroke="${sub}" stroke-width="1.2" opacity=".1"/></pattern>
       <clipPath id="town"><rect y="228" width="1120" height="326"/></clipPath>
     </defs>
-    <rect width="1120" height="${height}" fill="${card}"/>
+    <rect width="${width}" height="${height}" fill="${card}"/>
     <desc>${esc(photo.name)} · ${esc(photo.author)} · ${photo.license} · ${esc(photo.url)}</desc>
-${header}
+${header}`
+    if(portrait)return svg+annualPoster(data,theme,diagram(),{t,circle,badge,fitText,accent,colors})+'</svg>'
+    svg+=`
     <g transform="translate(40 32)" fill="${accent}">
       <path d="M0 5H10V8H3ZM4 10H10V13H7ZM30 5H40L37 8H30ZM30 10H36L33 13H30ZM12 22L17 16H23L28 22H24L22 20H18L16 22Z"/>
       <rect x="12" y="0" width="16" height="17" rx="4"/>
@@ -216,61 +231,8 @@ ${header}
       svg+=t(a,177,num,30,700,summer?accent:fg)+t(a,199,label,13,700,sub,'start','letter-spacing="1.7"')
     })
     svg+=`<path d="M175 155V197M317 155V197" stroke="${sub}" stroke-width="1.4" opacity=".35"/>
-    <g clip-path="url(#town)">
-      <rect y="228" width="1120" height="326" fill="${bg}"/>
-      <rect y="228" width="1120" height="326" fill="url(#city)"/>
-      <path d="M-54 424L399 221 821 596 M640 65L829 489 1150 346 M160 150L381 641" stroke="${card}" stroke-width="8" fill="none"/>
-      <path fill="${park}" d="M60 374l101 -45 23 51 -101 45Z M321 251l91 -41 28 60 -91 41Z M705 469l81 -36 35 78 -81 36Z M944 292l173 -77 25 57 -173 77Z M251 501l68 -30 37 83 -68 30Z"/>
-      <path fill="url(#grove)" d="M60 374l101 -45 23 51 -101 45Z M321 251l91 -41 28 60 -91 41Z M705 469l81 -36 35 78 -81 36Z M944 292l173 -77 25 57 -173 77Z M251 501l68 -30 37 83 -68 30Z"/>
-      <path d="M206 580C215 425 518 521 545 356S688 351 776 235 S812 125 935 71" stroke="${river}" stroke-width="24" fill="none"/>
-      <path d="M303 437l20 49 M516 368l55 12 M709 254l37 44" stroke="${card}" stroke-width="7"/>
-      <path d="M0 228H1120" stroke="${card}" opacity=".6" stroke-width="88"/>
-      <path d="M0 228H1120" stroke="${ink}" opacity=".18" stroke-width="2"/>
-    </g>
-    <path d="M0 554H1120" stroke="${sub}" stroke-width="1.4" opacity=".45" stroke-dasharray="5 5"/>`
-    month.forEach((m,j)=>{
-      svg+=t(x(j),258,m,14,700,sub,'middle','letter-spacing="1.6"')
-    })
-
-    let markers='',trains=''
-    lines.forEach((l,i)=>{
-      const points=coords[i], c=colors[i], start=l.counts.findIndex(Boolean), end=l.counts.findLastIndex(Boolean)
-      const d=path(points.slice(start,end+1))
-      const all=path(points)
-      svg+=`<g fill="none" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M51 ${points[0][1]}H87 ${all} H1070" stroke="${c}" stroke-width="4.5" stroke-dasharray="3 8" opacity=".59"/>
-        <path d="${d}" stroke="${bg}" stroke-width="15"/>
-        <path d="${d}" stroke="${c}" stroke-width="8.5"/></g>`
-      markers+=badge(39,points[0][1],i)+badge(1081,points[11][1],i)
-      if(animate && start!==end) {
-        trains+=`<g pointer-events="none"><animateMotion dur="${14+i*3}s" begin="-${i*4+2}s" repeatCount="indefinite" rotate="auto" path="${d}"/>
-        <rect x="-17" y="-8" width="34" height="16" rx="6" fill="${card}" stroke="${ink}" stroke-width="2.2"/>
-        <path d="M-10 -3v6M-4 -3v6M2 -3v6" stroke="${ink}" stroke-width="4"/><path d="M10 -4v8" stroke="${c}" stroke-width="6"/></g>`
-      }
-    })
-    month.forEach((m,j)=>{
-      const stops = lines.map((l,i)=>({y:coords[i][j][1],n:l.counts[j],i})).filter(s=>s.n).sort((a,b)=>a.y-b.y)
-      for(let k=1;k<stops.length;k++) {
-        const a=stops[k-1].y,b=stops[k].y
-        if(b-a<=30) markers+=`<path d="M${x(j)} ${a}V${b}" stroke="${ink}" stroke-width="15"/><path d="M${x(j)} ${a}V${b}" stroke="${card}" stroke-width="10"/>`
-      }
-      for(const {i,y,n} of stops){
-        const radius=6.8+Math.min(4,Math.floor(Math.sqrt(n)/1.4))
-        markers+=`<g data-stop="${i}-${j}"><title>${esc(lines[i].repo)} · ${m} · ${n} commits</title>${circle(x(j),y,radius,card,ink,2.6)}${circle(x(j),y,Math.max(2.1,radius-5.4),colors[i])}</g>`
-      }
-    })
-    if(lines.length<=2){
-      lines.forEach((l,i)=>{
-        const peak=Math.max(...l.counts), j=l.counts.indexOf(peak)
-        const [cx,cy]=coords[i][j], up=i===0, a=Math.min(861,Math.max(29,cx-115)), b=up?278:476
-        const name=l.repo.split('/').pop()
-        const trimmed=name.length>21?name.slice(0,20)+'…':name
-        markers+=`<path d="M${cx} ${cy+(up?-13:13)}V${up?b+54:b}" stroke="${ink}" stroke-width="2"/>
-        <rect x="${a}" y="${b}" width="230" height="54" rx="7" stroke="${colors[i]}" stroke-width="2" fill="${card}"/>`
-        markers+=t(a+14,b+20,month[j]+'  /  '+peak+(peak===1?' COMMIT':' COMMITS'),14,700,sub)+t(a+14,b+41,trimmed,17,700,ink,'start',fitText(trimmed,17,199))
-      })
-    }
-    svg+=markers+trains
+`
+    svg+=diagram()
     const step=1080/lines.length
     if(summer)svg+='<g transform="translate(0 -10)">'
     lines.forEach((l,i)=>{
@@ -286,6 +248,153 @@ ${header}
       svg+=credits(649)
     }
     return svg+'</svg>'
+
+    // Both year formats use the same tracks, stops, color order and transfers.
+    function diagram(){
+      let svg=`    <g clip-path="url(#town)">
+      <rect y="228" width="1120" height="326" fill="${bg}"/>
+      <rect y="228" width="1120" height="326" fill="url(#city)"/>
+      <path d="M-54 424L399 221 821 596 M640 65L829 489 1150 346 M160 150L381 641" stroke="${card}" stroke-width="8" fill="none"/>
+      <path fill="${park}" d="M60 374l101 -45 23 51 -101 45Z M321 251l91 -41 28 60 -91 41Z M705 469l81 -36 35 78 -81 36Z M944 292l173 -77 25 57 -173 77Z M251 501l68 -30 37 83 -68 30Z"/>
+      <path fill="url(#grove)" d="M60 374l101 -45 23 51 -101 45Z M321 251l91 -41 28 60 -91 41Z M705 469l81 -36 35 78 -81 36Z M944 292l173 -77 25 57 -173 77Z M251 501l68 -30 37 83 -68 30Z"/>
+      <path d="M206 580C215 425 518 521 545 356S688 351 776 235 S812 125 935 71" stroke="${river}" stroke-width="24" fill="none"/>
+      <path d="M303 437l20 49 M516 368l55 12 M709 254l37 44" stroke="${card}" stroke-width="7"/>
+      <path d="M0 228H1120" stroke="${card}" opacity=".6" stroke-width="88"/>
+      <path d="M0 228H1120" stroke="${ink}" opacity=".18" stroke-width="2"/>
+    </g>
+    <path d="M0 554H1120" stroke="${sub}" stroke-width="1.4" opacity=".45" stroke-dasharray="5 5"/>`
+      month.forEach((m,j)=>{
+        svg+=t(x(j),258,m,14,700,sub,'middle','letter-spacing="1.6"')
+      })
+
+      let markers='',trains=''
+      lines.forEach((l,i)=>{
+        const points=coords[i], c=colors[i], start=l.counts.findIndex(Boolean), end=l.counts.findLastIndex(Boolean)
+        const d=path(points.slice(start,end+1))
+        const all=path(points)
+        svg+=`<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M51 ${points[0][1]}H87 ${all} H1070" stroke="${c}" stroke-width="4.5" stroke-dasharray="3 8" opacity=".59"/>
+        <path d="${d}" stroke="${bg}" stroke-width="15"/>
+        <path d="${d}" stroke="${c}" stroke-width="8.5"/></g>`
+        markers+=badge(39,points[0][1],i)+badge(1081,points[11][1],i)
+        if(animate && start!==end) {
+          trains+=`<g pointer-events="none"><animateMotion dur="${14+i*3}s" begin="-${i*4+2}s" repeatCount="indefinite" rotate="auto" path="${d}"/>
+        <rect x="-17" y="-8" width="34" height="16" rx="6" fill="${card}" stroke="${ink}" stroke-width="2.2"/>
+        <path d="M-10 -3v6M-4 -3v6M2 -3v6" stroke="${ink}" stroke-width="4"/><path d="M10 -4v8" stroke="${c}" stroke-width="6"/></g>`
+        }
+      })
+      month.forEach((m,j)=>{
+        const stops = lines.map((l,i)=>({y:coords[i][j][1],n:l.counts[j],i})).filter(s=>s.n).sort((a,b)=>a.y-b.y)
+        for(let k=1;k<stops.length;k++) {
+          const a=stops[k-1].y,b=stops[k].y
+          if(b-a<=30) markers+=`<path d="M${x(j)} ${a}V${b}" stroke="${ink}" stroke-width="15"/><path d="M${x(j)} ${a}V${b}" stroke="${card}" stroke-width="10"/>`
+        }
+        for(const {i,y,n} of stops){
+          const radius=6.8+Math.min(4,Math.floor(Math.sqrt(n)/1.4))
+          markers+=`<g data-stop="${i}-${j}"><title>${esc(lines[i].repo)} · ${m} · ${n} commits</title>${circle(x(j),y,radius,card,ink,2.6)}${circle(x(j),y,Math.max(2.1,radius-5.4),colors[i])}</g>`
+        }
+      })
+      if(lines.length<=2){
+        lines.forEach((l,i)=>{
+          const peak=Math.max(...l.counts), j=l.counts.indexOf(peak)
+          const [cx,cy]=coords[i][j], up=i===0, a=Math.min(861,Math.max(29,cx-115)), b=up?278:476
+          const name=l.repo.split('/').pop()
+          const trimmed=Array.from(name).length>21?Array.from(name).slice(0,20).join('')+'…':name
+          markers+=`<path d="M${cx} ${cy+(up?-13:13)}V${up?b+54:b}" stroke="${ink}" stroke-width="2"/>
+        <rect x="${a}" y="${b}" width="230" height="54" rx="7" stroke="${colors[i]}" stroke-width="2" fill="${card}"/>`
+          markers+=t(a+14,b+20,month[j]+'  /  '+peak+(peak===1?' COMMIT':' COMMITS'),14,700,sub)+t(a+14,b+41,trimmed,17,700,ink,'start',fitText(trimmed,17,199))
+        })
+      }
+      return svg+markers+trains
+    }
   }
-  root.GitMetro={render,themes,month,byMonth,ticket}
+  function annualPoster(data,theme,map,{t,circle,badge,fitText,accent,colors}){
+    const [bg,ink,sub,grid,,,card]=themes[theme]
+    const {periods,total,months,peak,routes}=yearStats(data)
+    const summer=theme==='summer',photo=MetroArt[theme]
+    const bright=summer||theme==='night'?accent:ink
+    const marks=[data.demo?'DEMO':'',data.partial?'PARTIAL':''].filter(Boolean).join('  /  ')
+    const title=data.user==='local'?'JAN 01   —   DEC 31':'@'+data.user
+    const label='letter-spacing="2.4" xml:space="preserve"'
+    const digits=n=>n.toLocaleString('en-US')
+    const place=({summer:'小乔站  /  ZHENGZHOU',paper:'BERNINA  /  CH',sakura:'NOGAWA  /  JP',
+      mono:'ENODEN  /  JP',night:'TOKYO  /  JP'})[theme]
+    const h=Math.round(1080*photo.ratio)
+    const y=Math.min(0,Math.max(416-h,Math.round(208-h*photo.y)))
+    const image=summer?`
+      <desc>${esc(photo.foliage.name)} · ${esc(photo.foliage.author)} · ${esc(photo.foliage.url)} · Cropped, tinted and combined. Visual: https://creativecommons.org/licenses/by-sa/4.0/</desc>
+      <image x="275" y="-40" width="805" height="537" href="${photo.src}"/>
+      <image width="593" height="791" y="-127" mask="url(#leaves)" href="${photo.foliage.src}"/>
+      <rect width="1080" height="416" fill="#38642c" opacity=".14"/>`:
+      `<image width="1080" height="${h}" y="${y}" href="${photo.src}"/>`
+    let svg=`
+    <defs>
+      <clipPath id="panorama"><rect width="1080" height="416"/></clipPath>
+      <linearGradient id="blend"><stop offset=".53" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+      <mask id="leaves"><rect width="593" height="416" fill="url(#blend)"/></mask>
+      <linearGradient id="glass"><stop stop-color="#031519" stop-opacity=".91"/><stop offset=".37" stop-color="#061b21" stop-opacity=".60"/><stop offset=".72" stop-color="#061b21" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="vignette" x2="0" y2="1"><stop offset=".60" stop-color="#071a1c" stop-opacity="0"/><stop offset="1" stop-color="#071a1c" stop-opacity=".85"/></linearGradient>
+    </defs>
+    <g clip-path="url(#panorama)">${image}
+      <rect width="1080" height="416" fill="url(#glass)"/>
+      <rect width="1080" height="416" fill="url(#vignette)"/>
+    </g>
+    <g transform="translate(53 43)" fill="white">
+      <rect width="35" height="36" rx="8"/>
+      <path d="M6 8H29V19H6Z M7 24H13V29H7Z M22 24H28V29H22Z" fill="#122823"/>
+      <path d="M8 35L2 43H9L12 39H23L26 43H33L27 35Z"/>
+    </g>
+    <path d="M779 0V39M1002 0V39" stroke="#17211e" stroke-width="5"/>
+    <rect x="743" y="37" width="286" height="60" rx="3" fill="#081817"/>
+    <path d="M761 67H791M778 55L791 67 778 79" stroke="#ffdf68" stroke-width="4" fill="none"/>
+    ${t(106,76,'GITMETRO',30,700,'#fff','start',label)}
+    ${t(910,74,place,19,700,'#fffbdc','middle','letter-spacing="1"')}
+    ${t(42,259,data.year,171,700,'#fff','start','letter-spacing="-8"')}
+    ${t(55,313,title,30,700,'#fff','start',fitText(title,30,740))}
+    ${t(1026,315,marks,19,700,'#fff4bf','end',label)}
+    <path d="M54 363H1026" stroke="white" stroke-width="3"/>`
+    periods.forEach(({index})=>{
+      svg+=circle(54+index*972/11,363,index===0||index===11?10:5,'#fff')
+    })
+    svg+=`<rect y="413" width="1080" height="7" fill="${accent}"/>
+      <path d="M394 453V522M715 453V522" stroke="${sub}" opacity=".45" stroke-width="2"/>`
+    const stats=[[52,digits(total),'COMMITS'],[447,months+' / 12','ACTIVE MONTHS'],
+      [766,peak.label,'PEAK  /  '+digits(peak.total)]]
+    for(const [x,num,caption] of stats){
+      svg+=t(x,491,num,54,700,bright,'start',fitText(num,54,300))+t(x,522,caption,18,700,sub,'start',label)
+    }
+    svg+=`<svg x="0" y="553" width="1080" height="315" viewBox="0 228 1120 326" preserveAspectRatio="none">${map}</svg>
+      <rect width="1080" height="53" y="868" fill="${bg}"/>`
+    for(const p of periods){
+      const x=(87+p.index*86)*1080/1120
+      svg+=`<g data-month="${p.index+1}" data-count="${p.total}">`
+      if(p===peak)svg+=`<rect x="${x-38}" y="875" width="76" height="35" rx="17" fill="${ink}"/>`
+      svg+=t(x,900,p.total,22,700,p===peak?card:ink,'middle',fitText(String(p.total),22,66))+'</g>'
+    }
+    svg+=`<path d="M0 921H1080M0 1310H1080" stroke="${sub}" stroke-width="2" opacity=".52" stroke-dasharray="6 7"/>`
+    svg+=t(52,963,'LINE  /  REPOSITORY',18,700,sub,'start',label)+t(1026,963,'COMMITS',18,700,sub,'end',label)
+    routes.forEach(({line,i,total},rank)=>{
+      const y=1134+(rank-(routes.length-1)/2)*Math.min(90,300/routes.length)
+      const end=477+Math.round(346*total/routes[0].total)
+      const chars=Array.from(line.repo.split('/').pop())
+      const short=chars.length>23?chars.slice(0,22).join('')+'…':chars.join('')
+      svg+=`<g data-route="${i+1}" data-count="${total}"><title>${esc(line.repo)} · ${total}</title>
+        <path d="M462 ${y}H823" stroke="${grid}" stroke-width="11" stroke-linecap="round"/>
+        <path d="M462 ${y}H${end}" stroke="${colors[i]}" stroke-width="11" stroke-linecap="round"/>`
+      svg+=badge(73,y,i,21)+circle(end,y,10,card,colors[i],5)
+      const fit=chars.some(c=>c.charCodeAt(0)>255)&&chars.length>12?
+        'textLength="315" lengthAdjust="spacingAndGlyphs"':fitText(short,27,315)
+      svg+=t(112,y+9,short,27,700,ink,'start',fit)+t(1026,y+9,digits(total),29,700,ink,'end')+'</g>'
+    })
+    svg+=t(52,1354,'GITMETRO   /   YEAR IN GIT',19,700,bright,'start',label)
+    svg+=t(1026,1354,data.year+'   •   '+routes.length+(routes.length===1?' LINE':' LINES'),19,700,ink,'end',label)
+    if(summer){
+      svg+=t(52,1389,'Photos · Windmemories (commons.wikimedia.org/?curid=143243977) + Teame01 (commons.wikimedia.org/?curid=169970832)',16,400,sub)
+      svg+=t(52,1415,'Crop, tint & composite   /   CC BY-SA 4.0   ·   creativecommons.org/licenses/by-sa/4.0/',16,400,sub)
+    }else{
+      svg+=t(52,1400,'Photo · '+photo.author+'   /   '+photo.license+'   ·   Wikimedia Commons',18,400,sub)
+    }
+    return svg
+  }
+  root.GitMetro={render,themes,month,byMonth,ticket,poster,yearStats}
 })(globalThis)

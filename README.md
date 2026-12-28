@@ -2,7 +2,7 @@
 
 Turn a year of GitHub or local Git commits into a subway map. Each line follows a repository. Each station marks an active month.
 
-[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [38s demo · 中文](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.4.0/GitMetro-zh.mp4)
+[Open the live map](https://shindaialice.github.io/GitMetro/) · [Try a local year](https://shindaialice.github.io/GitMetro/?example=weekcard) · [Download the offline ZIP](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-offline.zip) · [49s demo · 中文](https://github.com/ShindaiAlice/GitMetro/releases/download/v0.5.0/GitMetro-zh.mp4)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
 
@@ -11,6 +11,22 @@ Turn a year of GitHub or local Git commits into a subway map. Each line follows 
 ![Animated GitMetro map with five repositories and 44 active repository-months](examples/paper.svg)
 
 The browser opens on **Zhengzhou**. This theme pairs a real Xiaoqiao Station arrival with sunlit leaves. Keep the photo credits on exports and share adaptations under [CC BY-SA 4.0](CREDITS.md). To render it from the command line, use `node cli.mjs --demo 2025 summer summer.svg on`. The CLI and workflow still default to paper.
+
+## Make a portrait year poster
+
+[Try the poster](https://shindaialice.github.io/GitMetro/?example=poster) · [Git Weekcard sample](examples/year-poster.svg) · [Full-size PNG](https://github.com/ShindaiAlice/GitMetro/releases/latest/download/GitMetro-poster.png)
+
+Pick a railway theme and open **Year poster** next to the months. Read the annual total, active months and busiest month above the map. Each column ends with the monthly total. The list below ranks repositories while keeping their original line numbers. Counts cover up to five displayed lines. Ties highlight the earliest peak.
+
+Names and language metadata start hidden on every visit. Turn masking off in both the map and the preview to show names. Monthly activity is still visible when masked. Selecting a month or playing the map leaves the poster unchanged.
+
+```sh
+node cli.mjs --poster examples/local.json summer poster.svg
+```
+
+The browser saves a 1080 × 1440 SVG or 2160 × 2880 PNG. The CLI reads a local snapshot, always hides names and refuses to overwrite an existing file. Its default output is `poster.svg`. The Git Weekcard sample has 467 annual commits, including the same 83 as the November pass.
+
+<a href="https://shindaialice.github.io/GitMetro/?example=poster"><img src="examples/year-poster.svg" width="432" alt="A train arriving at Xiaoqiao above a year of activity on four lines"></a>
 
 ## Replay the year and save a month pass
 

@@ -8,6 +8,8 @@ Gib einen Benutzernamen und ein Jahr ein. Die Karte zeigt bis zu fünf Repositor
 
 ![GitHub-Beitragskarte](examples/summer.svg)
 
+**[Jahresposter](https://shindaialice.github.io/GitMetro/?example=poster)** · Alle angezeigten Linien, Monatssummen und der stärkste Monat als SVG oder PNG. Namen sind standardmäßig ausgeblendet. [SVG](examples/year-poster.svg) · `node cli.mjs --poster examples/local.json summer poster.svg`
+
 **Monatskarte** · Wähle unter der Karte einen Monat oder starte die Wiedergabe. Die [Monatskarte](examples/november-ticket.svg) zeigt die aktiven Linien als SVG oder PNG. Namen sind standardmäßig ausgeblendet. Ohne Auswahl öffnet sich der Monat mit den meisten Commits. Der Link zum Teilen zeigt weiterhin das ganze Jahr.
 
 Wähle ein Jahr aus und lade ein bis fünf Dateien mit Git-Zeitstempeln. Der Browser verarbeitet die Dateien lokal. Du kannst JSON speichern und wieder öffnen sowie Namen vor dem Export ausblenden.

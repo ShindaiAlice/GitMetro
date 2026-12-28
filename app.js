@@ -14,6 +14,7 @@ function visibleData(){
 }
 let busy=false, selected=null
 let rideWords,periods=[],currentMonth=null,rideTimer=null,ticketSVG=''
+let annualPass=false
 const cache=new Map()
 const tr=(cn,english)=>en?english:cn
 const errors={
@@ -253,7 +254,7 @@ $('form').onsubmit=async e=>{
   const name=$('user').value.trim().replace(/^@/,'')
   const year=Number($('year').value)
   const key=name.toLowerCase()+'/'+year
-  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data'),$('share'),$('ticket')]
+  const controls=[...$('form').elements,$('demo'),$('png'),$('svg'),$('json'),$('open-data'),$('share'),$('ticket'),$('poster')]
   controls.forEach(c=>c.disabled=true)
   try{
     if(!cache.has(key) && location.hostname==='127.0.0.1' && new URLSearchParams(location.search).get('local')==='1'){
@@ -292,7 +293,7 @@ $('local-files').onchange=async event=>{
   busy=true
   $('pick').disabled=true
   $('local-info').close()
-  const controls=[...$('form').elements,$('demo'),$('open-data'),$('share'),$('ticket')]
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('share'),$('ticket'),$('poster')]
   controls.forEach(c=>c.disabled=true)
   try{
     if(files.length>5 || files.some(f=>f.size>2*1024*1024))throw Error('snapshot')
@@ -378,15 +379,15 @@ $('copy-link').onclick=async()=>{
     $('copy-status').textContent=local.manual
   }
 }
-async function savePNG(url,name,height){
+async function savePNG(url,name,height,width=2240){
   try{
     const img=new Image()
     img.src=url
     await img.decode()
     const canvas=document.createElement('canvas')
-    canvas.width=2240
+    canvas.width=width
     canvas.height=height
-    canvas.getContext('2d').drawImage(img,0,0,2240,height)
+    canvas.getContext('2d').drawImage(img,0,0,width,height)
     const blob=await new Promise(resolve=>canvas.toBlob(resolve))
     if(!blob)throw Error('png')
     save(URL.createObjectURL(blob),'png',name)
@@ -399,6 +400,7 @@ function ticketURL(){
   return URL.createObjectURL(new Blob([ticketSVG],{type:'image/svg+xml;charset=utf-8'}))
 }
 function ticketName(){
+  if(annualPass)return 'gitmetro-'+data.year+'-'+theme+'-poster'
   const j=Number($('ticket-month').value)
   return 'gitmetro-'+data.year+'-'+String(j+1).padStart(2,'0')+'-'+theme+'-pass'
 }
@@ -407,15 +409,31 @@ function ticketPreview(){
   const d=MetroData.snapshot(data,$('mask').checked||$('ticket-mask').checked)
   const img=$('ticket-preview')
   if(img.hasAttribute('src'))URL.revokeObjectURL(img.src)
-  ticketSVG=GitMetro.ticket(d,theme,i)
+  ticketSVG=annualPass?GitMetro.poster(d,theme):GitMetro.ticket(d,theme,i)
   img.src=ticketURL()
+  if(annualPass){
+    const {total,peak,routes}=GitMetro.yearStats(d)
+    const unit=words?.commits??tr('次提交',total===1?'commit':'commits')
+    img.alt=routes.map(r=>r.line.repo+' · '+r.total.toLocaleString(locale)).join(', ')
+    const label=new Intl.DateTimeFormat(locale,{month:'short'}).format(new Date(d.year,peak.index,1))
+    $('ticket-total').textContent=d.year+' · '+total.toLocaleString(locale)+' '+unit+
+      '  ·  '+rideWords.peak+' '+label+' ('+peak.total.toLocaleString(locale)+')'
+    return
+  }
   const totals=periods[i].counts
   img.alt=d.lines.map((line,j)=>totals[j]?line.repo+' · '+totals[j].toLocaleString(locale):'').filter(Boolean).join(', ')||monthSummary(i)
   $('ticket-total').textContent=monthSummary(i)
   focusMonth(i)
 }
-$('ticket').onclick=()=>{
+function openPass(annual){
   pauseRide()
+  annualPass=annual
+  $('ticket-info').classList.toggle('annual',annual)
+  $('ticket-title').textContent=annual?rideWords.poster:rideWords.ticket
+  $('ticket-month').hidden=annual
+  $('poster-size').hidden=!annual
+  $('ticket-preview').width=annual?1080:1120
+  $('ticket-preview').height=annual?1440:560
   const peak=periods.reduce((a,b)=>b.total>a.total?b:a).index
   $('ticket-month').replaceChildren(...periods.map(({index})=>new Option(monthName(index),index)))
   $('ticket-month').value=currentMonth??peak
@@ -423,22 +441,26 @@ $('ticket').onclick=()=>{
   $('ticket-mask').disabled=$('mask').checked
   ticketPreview()
   $('ticket-info').showModal()
+  $('ticket-info').scrollTop=0
 }
+$('ticket').onclick=()=>openPass(false)
+$('poster').onclick=()=>openPass(true)
 $('ticket-info').onclose=()=>{
   const img=$('ticket-preview')
   if($('ticket-info').open)return
   if(img.hasAttribute('src'))URL.revokeObjectURL(img.src)
   img.removeAttribute('src')
   img.alt=''
+  $('ticket-total').textContent=''
   ticketSVG=''
 }
 $('ticket-month').onchange=ticketPreview
 $('ticket-mask').onchange=ticketPreview
 $('ticket-svg').onclick=()=>save(ticketURL(),'svg',ticketName())
-$('ticket-png').onclick=()=>savePNG(ticketURL(),ticketName(),1120)
+$('ticket-png').onclick=()=>annualPass?savePNG(ticketURL(),ticketName(),2880,2160):savePNG(ticketURL(),ticketName(),1120)
 async function weekcardExample(){
   busy=true
-  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json'),$('share'),$('ticket')]
+  const controls=[...$('form').elements,$('demo'),$('open-data'),$('svg'),$('png'),$('json'),$('share'),$('ticket'),$('poster')]
   controls.forEach(c=>c.disabled=true)
   try{
     const response=await fetch('examples/local.json',{signal:AbortSignal.timeout(8000)})
@@ -481,3 +503,4 @@ window.addEventListener('hashchange',()=>{linkPending=true;applyPendingLink()})
 translate()
 if(location.hash.startsWith('#map=')){linkPending=true;applyPendingLink()}
 else if(location.protocol.startsWith('http') && new URLSearchParams(location.search).get('example')==='weekcard')weekcardExample()
+else if(new URLSearchParams(location.search).get('example')==='poster')openPass(true)

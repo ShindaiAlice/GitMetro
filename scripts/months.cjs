@@ -24,6 +24,16 @@ async function main(){
     }
     const passReady=async()=>p.locator('#ticket-preview').evaluate(img=>img.decode())
     assert.equal(await p.locator('#months button').count(),12)
+    await p.click('#poster')
+    await passReady()
+    assert.ok(await p.isHidden('#ticket-month'))
+    assert.ok(await p.isChecked('#ticket-mask'))
+    assert.match(await p.textContent('#ticket-total'),/781.*10月.*100/)
+    assert.doesNotMatch(await p.getAttribute('#ticket-preview','alt'),/kairo|orbit-ui/)
+    await p.click('#ticket-info .toggle')
+    assert.match((await download('#ticket-svg')).toString(),/kairo\/orbit-ui/)
+    await p.keyboard.press('Escape')
+    assert.equal(await p.locator('#months [aria-pressed=true]').count(),0)
     await p.click('#ticket')
     await passReady()
     assert.equal(await p.inputValue('#ticket-month'),'9')
@@ -67,10 +77,20 @@ async function main(){
       assert.ok(pass.includes('project-05'))
       assert.doesNotMatch(pass,/kairo|sprout|lunar|orbit-ui|TypeScript/)
       await p.keyboard.press('Escape')
+      await p.click('#poster')
+      await passReady()
+      assert.ok(await p.isChecked('#ticket-mask')&&await p.isDisabled('#ticket-mask'))
+      const poster=(await download('#ticket-svg')).toString()
+      assert.match(poster,/viewBox="0 0 1080 1440"/)
+      assert.doesNotMatch(poster,/kairo|sprout|lunar|orbit-ui|TypeScript/)
+      const image=await download('#ticket-png')
+      assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[2160,2880])
+      await p.keyboard.press('Escape')
+      assert.equal(await p.getAttribute('#months button:nth-child(10)','aria-pressed'),'true')
     }
     for(const lang of ['en','zh-CN','de','ja','ko','pt-BR','es','fr']){
       await p.selectOption('#lang',lang)
-      for(const width of [320,390,600,825,981,1200]){
+      for(const width of [320,351,390,600,771,825,981,1200]){
         await p.setViewportSize({width,height:810})
         assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
           ![...document.querySelectorAll('.journey,#months,.key')].some(el=>el.scrollWidth>el.clientWidth+2)),lang+' at '+width)
@@ -82,6 +102,16 @@ async function main(){
         const d=document.querySelector('#ticket-info')
         return d.scrollWidth<=d.clientWidth+2&&d.getBoundingClientRect().right<=innerWidth
       }),lang)
+      await p.keyboard.press('Escape')
+      await p.click('#poster')
+      await passReady()
+      for(const width of [320,390,760,1200]){
+        await p.setViewportSize({width,height:700})
+        assert.ok(await p.evaluate(()=>{
+          const d=document.querySelector('#ticket-info')
+          return d.scrollWidth<=d.clientWidth+2&&d.getBoundingClientRect().right<=innerWidth
+        }),lang+' poster at '+width)
+      }
       await p.keyboard.press('Escape')
     }
     const snap={version:1,year:2024,user:'private',lines:[{repo:'private/hidden',counts:[1,...Array(11).fill(0)]}]}
@@ -98,8 +128,11 @@ async function main(){
     const annual=(await download('#svg')).toString()
     assert.match(annual,/viewBox="0 0 1120 660"/)
     assert.doesNotMatch(annual,/month-focus|MONTHLY PASS/)
+    await p.goto(app+'?example=poster')
+    await passReady()
+    assert.ok(await p.isVisible('#poster-size')&&await p.isChecked('#ticket-mask'))
     assert.deepEqual(errors,[])
-    console.log('Passed monthly playback, station sync, ticket masking, five PNG themes, eight languages and idle months.')
+    console.log('Passed monthly playback, station sync, monthly and annual masking, five PNG themes, eight languages and idle months.')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e.stack.slice(0,680));process.exitCode=1})

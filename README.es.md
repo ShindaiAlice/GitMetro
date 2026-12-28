@@ -8,6 +8,8 @@ Introduce un usuario y un año para ver hasta cinco repositorios con más commit
 
 ![Mapa de contribuciones de GitHub](examples/summer.svg)
 
+**[Póster anual](https://shindaialice.github.io/GitMetro/?example=poster)** · Guarda las líneas visibles, los totales mensuales y el mes con más actividad en SVG o PNG. Los nombres se ocultan por defecto. [SVG](examples/year-poster.svg) · `node cli.mjs --poster examples/local.json summer poster.svg`
+
 **Pase mensual** · Selecciona un mes bajo el mapa o reproduce el año. El [pase mensual](examples/november-ticket.svg) permite guardar las líneas activas del mes en SVG o PNG. Los nombres se ocultan de forma predeterminada. Sin selección, se muestra el mes con más commits. El enlace para compartir conserva el mapa anual.
 
 Elige el año e importa de uno a cinco archivos de fechas de Git. Se procesan en el navegador. Puedes guardar y volver a abrir el JSON, u ocultar los nombres antes de exportar el mapa.

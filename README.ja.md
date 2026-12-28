@@ -8,6 +8,8 @@
 
 ![GitHub 貢献マップ](examples/summer.svg)
 
+**[年間ポスター](https://shindaialice.github.io/GitMetro/?example=poster)** · 表示中の路線と各月の合計、コミットが最も多い月を縦長の SVG または PNG で保存します。初期設定では名前は非表示です。 [SVG](examples/year-poster.svg) · `node cli.mjs --poster examples/local.json summer poster.svg`
+
 **月間パス** · 路線図の下で月を選択するか、1 年間を再生してください。[月間パス](examples/november-ticket.svg)では、その月に活動した路線を SVG または PNG で保存できます。初期設定では名前が非表示です。月を選んでいない場合はコミットが最も多い月を開きます。共有リンクは引き続き 1 年間の地図です。
 
 年を選んで Git の日付ファイルを 1〜5 個読み込めます。処理はブラウザー内で完結します。JSON の保存・再読み込みや、名前を隠した地図の書き出しにも対応しています。

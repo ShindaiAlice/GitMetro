@@ -267,8 +267,8 @@ body[data-theme=summer] .journey{background:#f9fbf2f5}
 #ride .start{fill:currentColor}
 #ride .pause{stroke-width:4}
 #ride[aria-pressed=true] .start,#ride[aria-pressed=false] .pause{display:none}
-#ticket{flex:none;min-height:38px;background:white;color:var(--accent);border:1px solid var(--rule);font-weight:650;font-size:13px}
-#ticket:hover{border-color:var(--accent)}
+#ticket,#poster{flex:none;min-height:38px;background:white;color:var(--accent);border:1px solid var(--rule);font-weight:650;font-size:13px}
+#ticket:hover,#poster:hover{border-color:var(--accent)}
 #ticket-info{padding:23px 25px;max-width:none;width:min(790px,94vw)}
 #ticket-info h1{margin:0;line-height:1.45;letter-spacing:0;font-size:22px}
 .ticket-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:17px 0}
@@ -281,14 +281,17 @@ body[data-theme=summer] .journey{background:#f9fbf2f5}
 @media(max-width:795px){
   .journey{gap:7px;padding:8px}
   #months{gap:1px}
-  #ticket{font-size:12px;gap:4px;padding:6px 8px}
+  #ticket,#poster{font-size:12px;gap:4px;padding:6px 8px}
 }
-@media(max-width:590px){
+@media(max-width:770px){
   #months{order:-1;flex-basis:100%;grid-template-columns:repeat(12,minmax(0,1fr))}
   #months button{padding-inline:0;font-size:11px}
   #months i{width:11px}
   .journey{flex-wrap:wrap;justify-content:space-between;gap:7px}
   #ride{width:auto;border-radius:7px;gap:7px;font-size:12px}
+  #poster,#ticket,#ride{max-width:calc((100% - 14px)/3);padding-inline:4px;white-space:normal;flex:1;height:auto;min-height:42px}
+  .journey .icon{flex-shrink:0}
+  #poster span,#ticket span{overflow-wrap:anywhere}
   #ride:after{content:attr(aria-label)}
   #ticket-info{padding:16px}
   .ticket-options{margin:12px 0}
@@ -298,6 +301,26 @@ body[data-theme=summer] .journey{background:#f9fbf2f5}
 }
 @media(max-width:350px){
   #months{grid-template-columns:repeat(6,minmax(0,1fr))}
-  #ticket,#ride{height:auto;white-space:normal;max-width:48%;min-height:38px}
+  #poster .icon,#ticket .icon,#ride:after{display:none}
+  #ride{max-width:36px}
+  #poster,#ticket{max-width:calc((100% - 50px)/2)}
 }
 @media(forced-colors:active){#months button[aria-pressed=true]{outline:2px solid Highlight}}
+
+#poster{background:var(--accent);color:white}
+#poster:hover{background:var(--ink)}
+#poster-size{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#ticket-info.annual{width:min(570px,94vw)}
+#ticket-info.annual #ticket-preview{max-width:max(205px,calc(70vh - 190px));margin-inline:auto}
+@media(min-width:760px){
+  #ticket-info.annual[open]{width:min(910px,94vw);display:grid;gap:16px 28px;align-items:center;
+    grid-template-columns:minmax(0,1.45fr) minmax(272px,1fr);grid-template-rows:auto 1fr auto auto 1fr auto;
+    grid-template-areas:"image close" "image title" "image tools" "image text" "image save" "image ."}
+  .annual .close{grid-area:close;justify-self:end}
+  #ticket-info.annual h1{grid-area:title;align-self:end;font-size:26px}
+  #ticket-info.annual #ticket-preview{grid-area:image;max-width:max(250px,60vh)}
+  .annual .ticket-options{grid-area:tools;margin:0;gap:20px;align-items:stretch;flex-direction:column}
+  .annual .ticket-options .toggle{justify-content:space-between;padding-block:17px;border-block:1px solid var(--rule)}
+  #ticket-info.annual #ticket-total{grid-area:text;margin:0;text-align:start;line-height:1.8}
+  #ticket-info.annual .exports{grid-area:save;align-self:start;width:100%;margin:0}
+}
